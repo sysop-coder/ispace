@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>豐東國中｜校園空間與座位查詢系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Firebase v10 Compat SDK (Realtime Database + Google Auth) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- SheetJS：前端直接產生 .xlsx 檔案 -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js"></script>
+  <!-- 獨立 Firebase 設定檔 -->
+  <script src="./firebase-config.js"></script>
+  <style>
+    :root {
+      --bg-base: #0b0f17;
+      --bg-class: #07111c;
+      --surface-panel: rgba(20, 26, 38, 0.84);
+      --surface-card-office: linear-gradient(160deg, #1b2232 0%, #141926 100%);
+      --surface-card-class: linear-gradient(160deg, #132436 0%, #0f1b29 100%);
+      --surface-card-back: linear-gradient(165deg, #1f2738 0%, #151b28 100%);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-green: #10b981;
+      --accent-green-bright: #34d399;
+      --accent-blue: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-red: #fb7185;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-panel: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% -10%, rgba(99, 102, 241, 0.12), transparent 60%);
+      color: var(--text-primary);
+      padding: 16px 0 32px;
+      font-family: "Inter", "Noto Sans TC", "PingFang TC", "微軟正黑體", sans-serif;
+      transition: background-color 0.4s ease;
+    }
+
+    body.mode-class {
+      background-color: var(--bg-class);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% -10%, rgba(14, 165, 233, 0.12), transparent 60%);
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { height: 7px; width: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.48); }
+
+    .main-wrapper {
+      width: 95%;
+      max-width: 1760px;
+      margin: 0 auto;
+      background: var(--surface-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      padding: 20px 22px;
+      border-radius: 20px;
+      box-shadow: var(--shadow-panel);
+    }
+
+    /* ==========================================
+       頂部標頭列 + 即時時間狀態 + 分段切換器
+       ========================================== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* 即時狀態膠囊 */
+    .status-pill-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .live-time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-strong);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #f8fafc;
+      letter-spacing: 0.3px;
+    }
+
+    .live-pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green-bright);
+      box-shadow: 0 0 8px var(--accent-green-bright);
+      animation: livePulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    .live-pulse-dot.in-class { background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    #adminBar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+    #adminBar button {
+      background: rgba(251, 113, 133, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #fda4af;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      padding: 1px 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    #adminBar button:hover { background: var(--accent-red); color: #0f172a; font-weight: 700; }
+
+    /* 分段式主視圖切換器 */
+    .view-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      max-width: 560px;
+      margin: 0 auto 18px;
+    }
+
+    .view-switcher .switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .view-switcher .switch-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+    .view-switcher .switch-btn.active-office {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #042f2e;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    }
+    .view-switcher .switch-btn.active-class {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #082f49;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    }
+
+    /* ==========================================
+       工具列：下拉選單 + 搜尋框 + 匯出按鈕 + 快速篩選標籤
+       ========================================== */
+    .toolbar-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .toolbar-select {
+      background-color: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 32px 8px 12px;
+      font-size: 0.92rem;
+      min-width: 175px;
+      max-width: 210px;
+      flex-shrink: 0;
+    }
+    .toolbar-select:focus {
+      background-color: #253349;
+      border-color: var(--accent-blue);
+      color: #fff;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .search-box-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      font-size: 0.95rem;
+    }
+
+    .search-input {
+      width: 100%;
+      background-color: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      border-radius: 10px;
+      padding: 9px 118px 9px 38px;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+    .search-input::placeholder { color: #64748b; }
+    .search-input:focus {
+      outline: none;
+      background-color: #253349;
+      border-color: var(--accent-green-bright);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16);
+    }
+    #classroomView .search-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .search-inline-actions {
+      position: absolute;
+      right: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-clear-inline {
+      display: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-clear-inline.visible { display: inline-flex; align-items: center; justify-content: center; }
+    .btn-clear-inline:hover { background: rgba(251, 113, 133, 0.25); color: #fff; }
+
+    .btn-locate {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--accent-green-bright);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .btn-locate:hover { background: var(--accent-green); color: #042f2e; }
+    #classroomView .btn-locate {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent-blue);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    #classroomView .btn-locate:hover { background: var(--accent-blue); color: #082f49; }
+
+    .btn-export {
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-export:hover {
+      background: var(--accent-green);
+      color: #042f2e;
+      border-color: var(--accent-green-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+    .btn-export:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+    /* 快速篩選晶片列 + 翻回正面鈕 */
+    .quick-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .filter-chip:hover { color: #fff; border-color: var(--border-strong); background: rgba(51, 65, 85, 0.8); }
+    .filter-chip .chip-count {
+      font-size: 0.75rem;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+    .filter-chip.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--accent-green-bright);
+      color: #fff;
+    }
+    .filter-chip.active .chip-count { background: var(--accent-green); color: #042f2e; font-weight: 800; }
+    #classroomView .filter-chip.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+    #classroomView .filter-chip.active .chip-count { background: var(--accent-blue); color: #082f49; font-weight: 800; }
+
+    .toolbar-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .kbd-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: #64748b;
+    }
+    .kbd-hint kbd {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+
+    .btn-unflip {
+      display: none;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--accent-amber);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-unflip.visible { display: inline-flex; align-items: center; gap: 4px; }
+    .btn-unflip:hover { background: var(--accent-amber); color: #1e1b04; }
+
+    .filter-status-hint {
+      font-size: 0.86rem;
+      color: var(--accent-amber);
+      margin-top: 8px;
+      min-height: 0;
+      font-weight: 600;
+      text-align: center;
+    }
+    #classroomView .filter-status-hint { color: var(--accent-blue); }
+
+    /* ==========================================
+       處室 / 大樓 分頁標籤列
+       ========================================== */
+    .nav-pills {
+      gap: 6px;
+      padding-bottom: 4px;
+    }
+    .nav-pills .nav-link {
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      margin: 0;
+      cursor: pointer;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-pills .nav-link:hover { color: #fff; background: rgba(51, 65, 85, 0.75); border-color: var(--border-strong); }
+    #officeView .nav-pills .nav-link.active {
+      background: linear-gradient(135deg, #1e293b, #334155);
+      border-color: var(--accent-green-bright);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35), 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    #classroomView .nav-pills .nav-link.active {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      border-color: #7dd3fc;
+      color: #082f49;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.32);
+    }
+
+    .tab-match-badge {
+      background-color: #f43f5e;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.3;
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.55);
+    }
+    #classroomView .tab-match-badge {
+      background-color: #fbbf24;
+      color: #1e1b04;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+    }
+
+    /* ==========================================
+       3D 翻轉座位與班級卡片
+       ========================================== */
+    .seat-card {
+      background: transparent;
+      perspective: 1100px;
+      cursor: pointer;
+      padding: 0;
+      border: none !important;
+      box-shadow: none !important;
+      transition: opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease;
+    }
+    .seat-card:not(.is-empty):hover { transform: translateY(-2px); }
+    .seat-card.flipped:hover { transform: none; }
+    .seat-card.filter-dimmed { opacity: 0.14; filter: grayscale(90%); transform: scale(0.96); }
+    .seat-card.filter-matched .flip-card-front {
+      border: 2px solid var(--accent-amber) !important;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.42) !important;
+    }
+    #classroomView .seat-card.filter-matched .flip-card-front {
+      border: 2px solid var(--accent-blue) !important;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.48) !important;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .seat-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .flip-card-front {
+      overflow-y: auto;
+      overflow-x: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .flip-card-front::-webkit-scrollbar { display: none; }
+    .seat-card:not(.is-empty):hover .flip-card-front {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .flip-card-back {
+      background: var(--surface-card-back);
+      color: white;
+      transform: rotateY(180deg);
+      padding: 7px 9px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    /* 辦公室卡片尺寸與狀態頂邊 */
+    #officeView .seat-card { height: 196px; width: 100%; }
+    #officeView .flip-card-front {
+      background: var(--surface-card-office);
+      padding: 10px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    #officeView .flip-card-front.card-status-green { border-top: 3px solid rgba(16, 185, 129, 0.75); }
+    #officeView .flip-card-front.card-status-red { border-top: 3px solid rgba(244, 63, 94, 0.9); }
+    #officeView .flip-card-front.card-status-yellow { border-top: 3px solid rgba(251, 191, 36, 0.85); }
+
+    /* 班級卡片尺寸 */
+    #classroomView .seat-card { height: 238px; flex: 1 1 0; min-width: 205px; }
+    #classroomView .flip-card-front {
+      background: var(--surface-card-class);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      border-top: 3px solid rgba(56, 189, 248, 0.55);
+    }
+
+    /* 辦公室卡片頂列（座位編號 + 狀態燈） */
+    .seat-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+      flex-shrink: 0;
+    }
+
+    .seat-id-badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 7px;
+      letter-spacing: 0.4px;
+    }
+
+    .status-dot-inline {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .status-green { background-color: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.8); }
+    .status-red { background-color: #f43f5e; box-shadow: 0 0 8px rgba(244, 63, 94, 0.85); }
+    .status-yellow { background-color: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.8); }
+
+    /* 卡片文字排版 */
+    .name-wrapper {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .name-label { font-size: 1.32rem; font-weight: 800; color: #fff; letter-spacing: 0.6px; margin: 0; }
+    .class-name { font-size: 1.58rem; font-weight: 900; color: #fff; letter-spacing: 1.5px; margin-top: 2px; flex-shrink: 0; }
+    .dept-label { font-size: 0.9rem; color: #94a3b8; font-weight: 500; }
+    .status-small { font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+
+    /* 導師整行超連結特效 */
+    .cross-link-row {
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 8px;
+      transition: background 0.2s ease;
+    }
+    .cross-link-row:hover { background-color: rgba(251, 191, 36, 0.16); }
+    .cross-link-row:hover .name-label,
+    .cross-link-row:hover > span { text-decoration: underline; color: #fff !important; }
+
+    .current-subject {
+      font-size: 0.96rem;
+      color: #6ee7b7;
+      font-weight: 700;
+      margin-top: 4px;
+      padding: 3px 11px;
+      background: rgba(16, 185, 129, 0.14);
+      border-radius: 8px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      flex-shrink: 0;
+      max-width: 96%;
+      text-align: center;
+    }
+    .subject-link { cursor: pointer; text-decoration: underline; transition: 0.2s; }
+    .subject-link:hover {
+      color: #fff !important;
+      background: rgba(16, 185, 129, 0.42) !important;
+      border-color: var(--accent-green-bright) !important;
+    }
+
+    .location-label {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin-top: 2px;
+      padding: 2px 9px;
+      border-radius: 7px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      flex-shrink: 0;
+    }
+
+    /* 分機可點擊複製樣式 */
+    .ext-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 2px 10px;
+      margin-top: 3px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+    .ext-pill:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #fff;
+    }
+
+    .note-top-label {
+      background: linear-gradient(135deg, #fde047, #facc15);
+      color: #1e1b04;
+      font-size: 0.88rem;
+      padding: 3px 11px;
+      border-radius: 8px;
+      margin-bottom: 2px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 94%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 8px rgba(250, 204, 21, 0.25);
+      flex-shrink: 0;
+      min-height: 26px;
+    }
+
+    .dynamic-extra-label {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-top: 2px;
+      flex-shrink: 0;
+      width: 100%;
+      text-align: center;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+    .dynamic-extra-label span { color: #f8fafc; font-weight: 700; }
+
+    .cross-link {
+      color: var(--accent-amber);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .red-link { color: #fda4af; text-decoration: underline; cursor: pointer; display: inline-block; }
+    .cross-link:hover, .red-link:hover { color: #fff; }
+
+    .red-text { color: var(--accent-red); }
+    .yellow-text { color: var(--accent-amber); }
+
+    .flip-hint-footer {
+      margin-top: auto;
+      font-size: 0.72rem;
+      color: rgba(148, 163, 184, 0.45);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .seat-card:not(.is-empty):hover .flip-hint-footer { opacity: 1; }
+
+    /* 空位 / 空教室樣式 */
+    .empty-seat, .empty-room {
+      background: rgba(15, 23, 42, 0.4) !important;
+      border: 1px dashed rgba(148, 163, 184, 0.22) !important;
+      border-top: 1px dashed rgba(148, 163, 184, 0.22) !important;
+      box-shadow: none !important;
+      cursor: default;
+    }
+    .empty-seat .name-label, .empty-room .class-name { color: #475569; font-weight: 600; }
+
+    /* 班級樓層粘性左側標記 */
+    .floor-row-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 14px;
+      width: 100%;
+    }
+    .floor-sticky-badge {
+      position: sticky;
+      left: 0;
+      z-index: 6;
+      min-width: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(14, 30, 48, 0.96), rgba(10, 22, 36, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px;
+      box-shadow: 6px 0 16px rgba(7, 17, 28, 0.75);
+      flex-shrink: 0;
+    }
+    .floor-sticky-badge h3 {
+      color: var(--accent-blue);
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 900;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    /* ==========================================
+       課表背面：Yahoo 購物風格輪播與當節高亮
+       ========================================== */
+    .schedule-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-bottom: 4px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+    .day-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      padding: 2px 10px;
+      border-radius: 6px;
+      transition: background 0.2s, color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+    .day-title:hover { background-color: rgba(255, 255, 255, 0.1); color: var(--accent-blue); }
+    #officeView .day-title:hover { color: var(--accent-green-bright); }
+    .flip-back-hint { font-size: 0.82rem; opacity: 0.7; }
+
+    .dots-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 2px;
+      padding: 2px 6px;
+      user-select: none;
+    }
+    .dot-hit { padding: 4px 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .dot-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.26);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .dot-hit:hover .dot-indicator { background-color: rgba(255, 255, 255, 0.65); }
+    #officeView .dot-hit.active .dot-indicator {
+      width: 16px;
+      border-radius: 4px;
+      background-color: var(--accent-green-bright);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+    }
+    #classroomView .dot-hit.active .dot-indicator {
+      width: 16px;
+      border-radius: 4px;
+      background-color: var(--accent-blue);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+    }
+
+    .side-nav-btn {
+      position: absolute;
+      top: 56%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 50px;
+      background-color: rgba(148, 163, 184, 0.35);
+      color: #fff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35em;
+      font-weight: bold;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, background-color 0.2s ease;
+      z-index: 15;
+      user-select: none;
+      padding: 0;
+    }
+    .side-nav-btn.prev { left: 0; border-radius: 0 8px 8px 0; }
+    .side-nav-btn.next { right: 0; border-radius: 8px 0 0 8px; }
+    .flip-card-back:hover .side-nav-btn { opacity: 1; pointer-events: auto; }
+    .side-nav-btn:hover { background-color: rgba(148, 163, 184, 0.68); color: #fff; }
+
+    @media (hover: none), (pointer: coarse) {
+      .side-nav-btn { display: none !important; }
+      .flip-hint-footer { display: none; }
+    }
+
+    .schedule-content {
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex-grow: 1;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      cursor: default;
+      padding: 0 2px;
+    }
+    .schedule-content::-webkit-scrollbar { width: 3px; }
+    .schedule-content::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 3px; }
+
+    .schedule-list { list-style: none; padding: 0; margin: 0; width: 100%; font-size: 0.79rem; text-align: left; }
+    .schedule-list li {
+      padding: 4px 5px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      border-radius: 5px;
+    }
+    .schedule-list li:last-child { border-bottom: none; }
+    .schedule-list li.current-period-row {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fff;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+    .now-badge {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--accent-amber);
+      color: #1e1b04;
+      margin-left: 4px;
+      flex-shrink: 0;
+    }
+    .schedule-list span.period { font-weight: 700; margin-right: 6px; display: inline-block; width: 36px; flex-shrink: 0; }
+    #officeView .schedule-list span.period { color: var(--accent-blue); }
+    #classroomView .schedule-list span.period { color: var(--accent-amber); }
+
+    .sched-text { flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .jump-arrow { font-size: 0.85em; opacity: 0.45; margin-left: 4px; flex-shrink: 0; transition: 0.15s; }
+
+    .schedule-list li.schedule-link-row { cursor: pointer; transition: background-color 0.15s, color 0.15s; }
+    .schedule-list li.schedule-link-row:hover { background-color: rgba(255, 255, 255, 0.12); color: #fff; }
+    .schedule-list li.schedule-link-row:active { background-color: rgba(255, 255, 255, 0.22); }
+    #officeView .schedule-list li.schedule-link-row:hover .sched-text { color: var(--accent-green-bright); text-decoration: underline; }
+    #classroomView .schedule-list li.schedule-link-row:hover .sched-text { color: var(--accent-blue); text-decoration: underline; }
+    .schedule-list li.schedule-link-row:hover .jump-arrow { opacity: 1; color: #fff; transform: translateX(1px); }
+
+    @keyframes fadeInSchedule {
+      from { opacity: 0.25; transform: translateY(2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .schedule-fade { animation: fadeInSchedule 0.15s ease-out; }
+
+    /* 定位閃爍特效 */
+    @keyframes flash-red {
+      0% { box-shadow: 0 0 0px transparent; transform: scale(1); }
+      50% { box-shadow: 0 0 26px 8px rgba(244, 63, 94, 0.78); border-color: #fb7185 !important; transform: scale(1.03); }
+      100% { box-shadow: 0 0 0px transparent; transform: scale(1); }
+    }
+    @keyframes flash-blue {
+      0% { box-shadow: 0 0 0px transparent; transform: scale(1); }
+      50% { box-shadow: 0 0 26px 8px rgba(56, 189, 248, 0.78); border-color: #38bdf8 !important; transform: scale(1.03); }
+      100% { box-shadow: 0 0 0px transparent; transform: scale(1); }
+    }
+    #officeView .seat-card.flash-active .flip-card-front { animation: flash-red 0.28s ease-in-out 5; border: 2px solid #fb7185 !important; }
+    #classroomView .seat-card.flash-active .flip-card-front { animation: flash-blue 0.28s ease-in-out 5; border: 2px solid #38bdf8 !important; }
+
+    /* ==========================================
+       骨架屏載入動畫 (Skeleton Loader)
+       ========================================== */
+    #loading { padding: 18px 0; }
+    .skeleton-status {
+      text-align: center;
+      color: var(--accent-blue);
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .skeleton-card {
+      height: 175px;
+      border-radius: 13px;
+      background: linear-gradient(90deg, rgba(30, 41, 59, 0.55) 25%, rgba(51, 65, 85, 0.65) 50%, rgba(30, 41, 59, 0.55) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+      border: 1px solid var(--border-subtle);
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ==========================================
+       輕量級懸浮提示 (Toast Notification)
+       ========================================== */
+    #toastContainer {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .app-toast {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      animation: toastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+    }
+    .app-toast.toast-success { border-color: rgba(16, 185, 129, 0.5); color: #a7f3d0; }
+    .app-toast.toast-warn { border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
+    .app-toast.toast-error { border-color: rgba(244, 63, 94, 0.55); color: #fecdd3; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* 響應式微調 */
+    @media (max-width: 768px) {
+      .main-wrapper { width: 98%; padding: 14px 12px; border-radius: 16px; }
+      .app-header { gap: 10px; padding-bottom: 12px; margin-bottom: 14px; }
+      .brand-title { font-size: 1.08rem; }
+      .live-time-pill { font-size: 0.84rem; padding: 6px 12px; }
+      .toolbar-select { max-width: 100%; width: 100%; }
+      .btn-export { width: 100%; justify-content: center; }
+      .kbd-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+  <!-- 頂部標頭列 -->
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon">🗺️</div>
+      <div>
+        <h1 class="brand-title">豐東國中｜校園空間與座位查詢</h1>
+        <div class="brand-subtitle">即時課表狀態・點擊卡片翻閱全週課表・點擊分機快速複製</div>
+      </div>
+    </div>
+
+    <div class="status-pill-group">
+      <div class="live-time-pill">
+        <span id="livePulseDot" class="live-pulse-dot"></span>
+        <span id="timeDisplay">📡 系統資料載入中...</span>
+      </div>
+      <div id="adminBar">
+        <span>👤 <strong id="adminEmail"></strong></span>
+        <button onclick="adminSignOut()" title="登出管理員帳號">登出</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 分段式視圖切換 -->
+  <div class="view-switcher" role="tablist">
+    <button id="btnOffice" class="switch-btn active-office" onclick="switchView('office')">🏢 辦公室座位查詢</button>
+    <button id="btnClass" class="switch-btn" onclick="switchView('class')">🏫 校園班級查詢</button>
+  </div>
+
+  <!-- 骨架屏載入畫面 -->
+  <div id="loading">
+    <div class="skeleton-status" id="loadingText">✨ 正在連線資料庫載入全校空間資料，請稍候...</div>
+    <div class="skeleton-grid">
+      <div class="skeleton-card"></div><div class="skeleton-card"></div>
+      <div class="skeleton-card"></div><div class="skeleton-card"></div>
+      <div class="skeleton-card"></div><div class="skeleton-card"></div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       辦公室視圖
+       ========================================== -->
+  <div id="officeView" style="display: none;">
+    <div class="toolbar-card">
+      <div class="toolbar-row">
+        <select id="teacherSelect" class="form-select toolbar-select" onchange="selectFromDropdownOffice()">
+          <option value="">-- 本室名單 (依筆畫) --</option>
+        </select>
+
+        <div class="search-box-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInputOffice" class="search-input"
+                 placeholder="即時篩選：姓名、分機、科別、班級或座位..."
+                 oninput="liveFilterOffice()"
+                 onkeypress="if(event.key === 'Enter') searchOffice()">
+          <div class="search-inline-actions">
+            <button id="clearBtnOffice" class="btn-clear-inline" onclick="clearSearchOffice()" title="清除搜尋 (Esc)">✕</button>
+            <button class="btn-locate" onclick="searchOffice()">定位</button>
+          </div>
+        </div>
+
+        <button id="btnExportTeachers" class="btn-export" onclick="exportExcel('teachers')" title="限管理員 Google 帳號登入匯出全校教師總表">
+          📥 匯出全校老師
+        </button>
+      </div>
+
+      <div class="quick-filter-bar">
+        <div class="chip-group" id="officeFilterChips">
+          <button class="filter-chip active" data-filter="all" onclick="setOfficeQuickFilter('all')">全部 <span class="chip-count" id="cntOffAll">0</span></button>
+          <button class="filter-chip" data-filter="present" onclick="setOfficeQuickFilter('present')">🟢 目前在位 <span class="chip-count" id="cntOffPresent">0</span></button>
+          <button class="filter-chip" data-filter="busy" onclick="setOfficeQuickFilter('busy')">🔴 上課 / 導師時間 <span class="chip-count" id="cntOffBusy">0</span></button>
+          <button class="filter-chip" data-filter="homeroom" onclick="setOfficeQuickFilter('homeroom')">⭐ 本室導師 <span class="chip-count" id="cntOffHomeroom">0</span></button>
+        </div>
+
+        <div class="toolbar-meta-right">
+          <button id="btnUnflipOffice" class="btn-unflip" onclick="unflipAllCards()">↩ 全部翻回正面</button>
+          <span class="kbd-hint"><kbd>/</kbd> 搜尋 ・ <kbd>Esc</kbd> 重置</span>
+        </div>
+      </div>
+
+      <div id="officeFilterHint" class="filter-status-hint"></div>
+    </div>
+
+    <ul class="nav nav-pills justify-content-center mb-3" id="officeTabs"></ul>
+    <div id="officeMap" class="row g-2 px-1" style="flex-wrap: nowrap; overflow-x: auto; padding-bottom: 14px;"></div>
+  </div>
+
+  <!-- ==========================================
+       班級視圖
+       ========================================== -->
+  <div id="classroomView" style="display: none;">
+    <div class="toolbar-card">
+      <div class="toolbar-row">
+        <select id="classSelect" class="form-select toolbar-select" onchange="selectFromDropdownClass()">
+          <option value="">-- 本棟班級 --</option>
+        </select>
+
+        <div class="search-box-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInputClass" class="search-input"
+                 placeholder="即時篩選：班級、導師、當下科目、備註或分機..."
+                 oninput="liveFilterClass()"
+                 onkeypress="if(event.key === 'Enter') searchClass()">
+          <div class="search-inline-actions">
+            <button id="clearBtnClass" class="btn-clear-inline" onclick="clearSearchClass()" title="清除搜尋 (Esc)">✕</button>
+            <button class="btn-locate" onclick="searchClass()">定位</button>
+          </div>
+        </div>
+
+        <button id="btnExportClassrooms" class="btn-export" onclick="exportExcel('classrooms')" title="限管理員 Google 帳號登入匯出全校班級總表（含 IP 與 MAC）">
+          📥 匯出全校班級
+        </button>
+      </div>
+
+      <div class="quick-filter-bar">
+        <div class="chip-group" id="classFilterChips">
+          <button class="filter-chip active" data-filter="all" onclick="setClassQuickFilter('all')">全部空間 <span class="chip-count" id="cntClsAll">0</span></button>
+          <button class="filter-chip" data-filter="inclass" onclick="setClassQuickFilter('inclass')">🟢 目前上課中 <span class="chip-count" id="cntClsInClass">0</span></button>
+          <button class="filter-chip" data-filter="free" onclick="setClassQuickFilter('free')">⚪ 空堂 / 下課 <span class="chip-count" id="cntClsFree">0</span></button>
+        </div>
+
+        <div class="toolbar-meta-right">
+          <button id="btnUnflipClass" class="btn-unflip" onclick="unflipAllCards()">↩ 全部翻回正面</button>
+          <span class="kbd-hint"><kbd>/</kbd> 搜尋 ・ <kbd>Esc</kbd> 重置</span>
+        </div>
+      </div>
+
+      <div id="classFilterHint" class="filter-status-hint"></div>
+    </div>
+
+    <ul class="nav nav-pills justify-content-center mb-3" id="floorTabs"></ul>
+    <div id="classroomMap" class="d-flex flex-column gap-3 px-1 py-2 w-100" style="overflow-x: auto;"></div>
+  </div>
+</div>
+
+<!-- 輕量懸浮提示容器 -->
+<div id="toastContainer"></div>
+
+<script>
+  const LOCAL_STORAGE_KEY = 'CAMPUS_APP_CACHE_V3_FB';
+  let allOfficeData = {}; let allRoomsData = {};
+  let officeOrder = []; let classroomOrder = [];
+  let currentOffice = ""; let currentFloor = "";
+  let globalCurrentDay = 1;
+  let globalRealDay = 1;
+  let globalCurrentPeriod = 0;
+  let currentActiveView = 'office';
+  let officeQuickFilter = 'all';
+  let classQuickFilter = 'all';
+  let isInitialized = false;
+  let db = null; let auth = null;
+
+  // 觸控滑動座標與防誤觸旗標紀錄
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let isTouchDragging = false;
+
+  const bellSchedule = [
+    { period: 1, start: "08:20", end: "09:05" }, { period: 2, start: "09:15", end: "10:00" },
+    { period: 3, start: "10:10", end: "10:55" }, { period: 4, start: "11:05", end: "11:50" },
+    { period: 5, start: "13:15", end: "14:00" }, { period: 6, start: "14:10", end: "14:55" },
+    { period: 7, start: "15:15", end: "15:55" }, { period: 8, start: "16:05", end: "16:50" }
+  ];
+
+  const refreshTimes = [ "08:21", "09:06", "09:16", "10:01", "10:11", "10:56", "11:06", "11:51", "12:01", "13:06", "13:16", "14:01", "14:11", "14:56", "15:16", "15:56", "16:06", "16:51" ];
+  let lastRefreshMinute = "";
+
+  // ==========================================
+  // 輔助工具：Toast 提示、安全跳脫、複製分機、鍵盤快捷鍵
+  // ==========================================
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `app-toast toast-${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(8px)';
+      toast.style.transition = '0.25s ease';
+      setTimeout(() => toast.remove(), 260);
+    }, 2400);
+  }
+
+  function escapeJsStr(val) {
+    return String(val || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+
+  function copyExt(event, ext) {
+    if (event) event.stopPropagation();
+    const text = String(ext || '').trim();
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`📞 已複製分機：${text}`, 'success');
+      }).catch(() => fallbackCopyText(text));
+    } else {
+      fallbackCopyText(text);
+    }
+  }
+
+  function fallbackCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(`📞 已複製分機：${text}`, 'success');
+    } catch (e) {}
+    ta.remove();
+  }
+
+  function toggleCardFlip(cardEl) {
+    cardEl.classList.toggle('flipped');
+    updateUnflipButtons();
+  }
+
+  function updateUnflipButtons() {
+    const flippedOffice = document.querySelectorAll('#officeMap .seat-card.flipped').length;
+    const flippedClass = document.querySelectorAll('#classroomMap .seat-card.flipped').length;
+    const btnOff = document.getElementById('btnUnflipOffice');
+    const btnCls = document.getElementById('btnUnflipClass');
+    if (btnOff) btnOff.classList.toggle('visible', flippedOffice > 0);
+    if (btnCls) btnCls.classList.toggle('visible', flippedClass > 0);
+  }
+
+  function unflipAllCards() {
+    document.querySelectorAll('.seat-card.flipped').forEach(el => el.classList.remove('flipped'));
+    updateUnflipButtons();
+  }
+
+  // 全域快捷鍵：/ 快速聚焦搜尋，Esc 清除篩選或翻回卡片
+  document.addEventListener('keydown', (e) => {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      e.preventDefault();
+      const inputId = (currentActiveView === 'office') ? 'searchInputOffice' : 'searchInputClass';
+      const el = document.getElementById(inputId);
+      if (el) { el.focus(); el.select(); }
+    } else if (e.key === 'Escape') {
+      if (currentActiveView === 'office') {
+        const input = document.getElementById('searchInputOffice');
+        if (input.value || officeQuickFilter !== 'all') clearSearchOffice();
+        else clearFx();
+      } else {
+        const input = document.getElementById('searchInputClass');
+        if (input.value || classQuickFilter !== 'all') clearSearchClass();
+        else clearFx();
+      }
+    }
+  });
+
+  // ==========================================
+  // Firebase 初始化與資料載入（支援秒開快取＋版本比對）
+  // ==========================================
+  function initFirebase() {
+    if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.databaseURL || window.FIREBASE_CONFIG.databaseURL.includes('你的專案ID')) {
+      document.getElementById('loadingText').innerHTML = '⚠️ 尚未設定 <code>firebase-config.js</code>，請先填入您的 Firebase 專案設定後重新整理！';
+      document.getElementById('timeDisplay').innerText = '尚未連線至資料庫';
+      return false;
+    }
+    if (!firebase.apps.length) {
+      firebase.initializeApp(window.FIREBASE_CONFIG);
+    }
+    db = firebase.database();
+    auth = firebase.auth();
+
+    auth.onAuthStateChanged(user => {
+      const bar = document.getElementById('adminBar');
+      const emailEl = document.getElementById('adminEmail');
+      if (user && user.email) {
+        emailEl.innerText = user.email;
+        bar.style.display = 'inline-flex';
+      } else {
+        emailEl.innerText = '';
+        bar.style.display = 'none';
+      }
+    });
+    return true;
+  }
+
+  window.onload = function() {
+    let cachedObj = null;
+    const cachedStr = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (cachedStr) {
+      try {
+        cachedObj = JSON.parse(cachedStr);
+        if (cachedObj && cachedObj.office && cachedObj.classroom) {
+          initApp(cachedObj);
+        }
+      } catch (e) {
+        cachedObj = null;
+      }
+    }
+
+    startAutoRefreshMonitor();
+
+    if (!initFirebase()) return;
+
+    db.ref('public_campus/updatedAt').once('value').then(tsSnap => {
+      const remoteUpdatedAt = tsSnap.val();
+      if (!remoteUpdatedAt) {
+        if (!isInitialized) {
+          document.getElementById('loadingText').innerHTML = '📭 資料庫尚未初始化，請先於試算表 Apps Script 執行一次 <code>setupAutoSyncTrigger</code> 完成初次同步。';
+        }
+        return;
+      }
+
+      if (!cachedObj || cachedObj.updatedAt !== remoteUpdatedAt) {
+        return db.ref('public_campus').once('value').then(dataSnap => {
+          const freshData = dataSnap.val();
+          if (!freshData) return;
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(freshData));
+          if (!isInitialized) initApp(freshData);
+          else {
+            updateAppData(freshData);
+            showToast('✨ 已背景同步最新空間與課表資料', 'success');
+          }
+        });
+      }
+    }).catch(err => {
+      console.error("Firebase 讀取錯誤:", err);
+      if (!isInitialized) {
+        document.getElementById('loadingText').innerHTML = `❌ 無法讀取 Firebase 資料庫：${err.message || err}`;
+      }
+    });
+  };
+
+  // ==========================================
+  // Google 管理員登入驗證與一鍵匯出 .xlsx
+  // ==========================================
+  function adminSignOut() {
+    if (!auth) return;
+    auth.signOut().then(() => {
+      showToast('已登出管理員帳號', 'info');
+    });
+  }
+
+  function getTodayCompact() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  async function exportExcel(type) {
+    if (!db || !auth) {
+      showToast('⚠️ Firebase 尚未完成設定', 'warn');
+      return;
+    }
+
+    const btnId = (type === 'teachers') ? 'btnExportTeachers' : 'btnExportClassrooms';
+    const btn = document.getElementById(btnId);
+    const originalText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = '⏳ 驗證權限中...';
+
+    try {
+      let user = auth.currentUser;
+      if (!user) {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const cred = await auth.signInWithPopup(provider);
+        user = cred.user;
+      }
+
+      btn.innerText = '⏳ 產出試算表...';
+
+      const nodePath = (type === 'teachers') ? 'private_export/teachers' : 'private_export/classrooms';
+      const snap = await db.ref(nodePath).once('value');
+      const exportData = snap.val();
+
+      if (!exportData || !exportData.headers || !exportData.rows) {
+        showToast('📭 找不到可匯出的資料，請確認試算表已完成同步', 'warn');
+        return;
+      }
+
+      const aoa = [exportData.headers, ...exportData.rows];
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+      // 強制鎖定全部儲存格為純文字格式（避免 1-1 變日期或去掉開頭 0）
+      const range = XLSX.utils.decode_range(ws['!ref']);
+      for (let R = range.s.r; R <= range.e.r; R++) {
+        for (let C = range.s.c; C <= range.e.c; C++) {
+          const cellAddr = XLSX.utils.encode_cell({ r: R, c: C });
+          const cell = ws[cellAddr];
+          if (cell) {
+            cell.t = 's';
+            cell.v = (cell.v === null || cell.v === undefined) ? '' : String(cell.v);
+            cell.z = '@';
+          }
+        }
+      }
+
+      ws['!cols'] = (type === 'teachers')
+        ? [{ wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 8 }, { wch: 16 }, { wch: 14 }, { wch: 12 }]
+        : [{ wch: 10 }, { wch: 14 }, { wch: 18 }, { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 22 }];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '全校總表');
+
+      const prefix = (type === 'teachers') ? '豐東國中_全校教師總表' : '豐東國中_全校班級總表';
+      const filename = `${prefix}_${getTodayCompact()}.xlsx`;
+      XLSX.writeFile(wb, filename);
+
+      showToast(`✅ 已匯出 ${filename}`, 'success');
+    } catch (err) {
+      console.error('匯出錯誤:', err);
+      const code = err && err.code ? String(err.code) : '';
+      const msg = err && err.message ? String(err.message) : String(err);
+
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        // 使用者取消登入
+      } else if (code === 'auth/unauthorized-domain') {
+        alert('⚠️ 此網域尚未加入 Firebase Authentication「已授權的網域 (Authorized domains)」，請先至 Firebase 控制台新增網域後再試。');
+      } else if (code.includes('PERMISSION_DENIED') || msg.toLowerCase().includes('permission_denied') || msg.toLowerCase().includes('permission denied')) {
+        const email = (auth.currentUser && auth.currentUser.email) ? auth.currentUser.email : '目前帳號';
+        alert(`⛔ 權限不足！\n\n帳號「${email}」不在管理員白名單中，無法匯出機密資料。\n系統將自動登出，您可重新點擊匯出並切換為授權的管理員 Google 帳號。`);
+        auth.signOut();
+      } else {
+        showToast(`❌ 匯出失敗：${msg}`, 'error');
+      }
+    } finally {
+      btn.disabled = false;
+      btn.innerText = originalText;
+    }
+  }
+
+  // ==========================================
+  // 前端即時計算當下節次、時鐘與紅綠燈狀態
+  // ==========================================
+  function getCurrentPeriodInfo() {
+    const now = new Date();
+    const dayOfWeek = now.getDay();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const clockStr = `${hh}:${mm}`;
+    const timeNum = now.getHours() * 100 + now.getMinutes();
+    const dayChar = ['日','一','二','三','四','五','六'][dayOfWeek];
+
+    let result = {
+      day: dayOfWeek,
+      period: 0,
+      text: `週${dayChar} ${clockStr} ｜ 下課 / 休息時間`,
+      isHomeroomTime: false,
+      isActiveClass: false
+    };
+
+    if (dayOfWeek === 0 || dayOfWeek === 6) {
+      result.text = `週${dayChar} ${clockStr} ｜ 非上課日`;
+      return result;
+    }
+    if (timeNum >= 1200 && timeNum <= 1305) {
+      result.isHomeroomTime = true;
+      result.isActiveClass = true;
+      result.text = `週${dayChar} ${clockStr} ｜ 中午導師時間 (12:00–13:05)`;
+      return result;
+    }
+    for (let i = 0; i < bellSchedule.length; i++) {
+      const s = bellSchedule[i].start.split(":");
+      const e = bellSchedule[i].end.split(":");
+      const startNum = parseInt(s[0], 10) * 100 + parseInt(s[1], 10);
+      const endNum = parseInt(e[0], 10) * 100 + parseInt(e[1], 10);
+      if (timeNum >= startNum && timeNum <= endNum) {
+        result.period = bellSchedule[i].period;
+        result.isActiveClass = true;
+        result.text = `週${dayChar} ${clockStr} ｜ 第 ${result.period} 節 (${bellSchedule[i].start}–${bellSchedule[i].end})`;
+        break;
+      }
+    }
+    return result;
+  }
+
+  function applyDynamicStatus() {
+    const currentInfo = getCurrentPeriodInfo();
+    globalRealDay = currentInfo.day;
+    globalCurrentPeriod = currentInfo.period;
+    globalCurrentDay = (currentInfo.day >= 1 && currentInfo.day <= 5) ? currentInfo.day : 1;
+
+    document.getElementById('timeDisplay').innerText = currentInfo.text;
+    const pulseDot = document.getElementById('livePulseDot');
+    if (pulseDot) pulseDot.classList.toggle('in-class', currentInfo.isActiveClass);
+
+    for (let off in allOfficeData) {
+      (allOfficeData[off] || []).forEach(s => {
+        let status = '在位';
+        let classLocation = '';
+        if (s.name && s.name.trim() !== '') {
+          let todaySchedule = (currentInfo.day >= 1 && currentInfo.day <= 5 && s.fullSchedule) ? s.fullSchedule[currentInfo.day] : null;
+          if (currentInfo.isHomeroomTime && s.homeroomClass) {
+            status = '導師時間';
+            classLocation = s.homeroomClass;
+          } else if (currentInfo.period > 0 && todaySchedule && todaySchedule[currentInfo.period]) {
+            status = '上課中';
+            classLocation = todaySchedule[currentInfo.period];
+          }
+        }
+        s.status = status;
+        s.classLocation = classLocation;
+      });
+    }
+
+    for (let fl in allRoomsData) {
+      (allRoomsData[fl] || []).forEach(r => {
+        let currentSubject = '空堂 / 無課';
+        if (r.className && r.className.trim() !== '') {
+          if (currentInfo.period > 0 && r.fullSchedule && r.fullSchedule[currentInfo.day]) {
+            currentSubject = r.fullSchedule[currentInfo.day][currentInfo.period] || '空堂 / 自修';
+          } else if (currentInfo.isHomeroomTime) {
+            currentSubject = '導師時間';
+          } else if (currentInfo.period === 0) {
+            currentSubject = '下課時間';
+          }
+        } else {
+          currentSubject = '';
+        }
+        r.currentSubject = currentSubject;
+      });
+    }
+  }
+
+  function startAutoRefreshMonitor() {
+    setInterval(() => {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const currentTimeStr = `${hh}:${mm}`;
+
+      // 每 10 秒同步上方時鐘文字
+      if (isInitialized) {
+        const info = getCurrentPeriodInfo();
+        document.getElementById('timeDisplay').innerText = info.text;
+      }
+
+      if (refreshTimes.includes(currentTimeStr) && lastRefreshMinute !== currentTimeStr) {
+        lastRefreshMinute = currentTimeStr;
+        applyDynamicStatus();
+        if (currentOffice) renderOffice(currentOffice);
+        if (currentFloor) renderFloor(currentFloor);
+      }
+    }, 10000);
+  }
+
+  function switchView(viewName) {
+    currentActiveView = viewName;
+    document.getElementById('officeView').style.display = (viewName === 'office') ? 'block' : 'none';
+    document.getElementById('classroomView').style.display = (viewName === 'class') ? 'block' : 'none';
+
+    const btnOffice = document.getElementById('btnOffice');
+    const btnClass = document.getElementById('btnClass');
+    if (viewName === 'office') {
+      btnOffice.className = 'switch-btn active-office';
+      btnClass.className = 'switch-btn';
+      document.body.classList.remove('mode-class');
+    } else {
+      btnClass.className = 'switch-btn active-class';
+      btnOffice.className = 'switch-btn';
+      document.body.classList.add('mode-class');
+    }
+  }
+
+  function crossJump(targetView, query) {
+    switchView(targetView);
+    if (targetView === 'office') {
+      officeQuickFilter = 'all';
+      updateQuickFilterChipUI('office');
+      document.getElementById('searchInputOffice').value = query;
+      searchOffice();
+    } else {
+      classQuickFilter = 'all';
+      updateQuickFilterChipUI('class');
+      document.getElementById('searchInputClass').value = query;
+      searchClass();
+    }
+  }
+
+  function scheduleRowJump(event, targetView, query) {
+    if (event) event.stopPropagation();
+    if (isTouchDragging) return;
+    crossJump(targetView, query);
+  }
+
+  function getOrderedKeys(dataObj, preferredOrder) {
+    const keys = Object.keys(dataObj || {});
+    if (!Array.isArray(preferredOrder) || preferredOrder.length === 0) return keys;
+    const ordered = preferredOrder.filter(k => keys.includes(k));
+    keys.forEach(k => { if (!ordered.includes(k)) ordered.push(k); });
+    return ordered;
+  }
+
+  function buildTabs() {
+    const officeTabsEl = document.getElementById('officeTabs');
+    officeTabsEl.innerHTML = '';
+    const oNames = getOrderedKeys(allOfficeData, officeOrder);
+    if (oNames.length > 0) {
+      oNames.forEach((n, i) => {
+        let isActive = currentOffice ? (n === currentOffice) : (i === 0);
+        let btn = document.createElement('button');
+        btn.className = `nav-link ${isActive ? 'active' : ''}`;
+        btn.setAttribute('data-tab-name', n);
+        btn.innerHTML = `<span class="tab-label">${n}</span><span class="tab-match-badge" style="display:none;">0</span>`;
+        btn.onclick = () => renderOffice(n);
+        let li = document.createElement('li'); li.className = 'nav-item'; li.appendChild(btn);
+        officeTabsEl.appendChild(li);
+      });
+    }
+
+    const floorTabsEl = document.getElementById('floorTabs');
+    floorTabsEl.innerHTML = '';
+    const fNames = getOrderedKeys(allRoomsData, classroomOrder);
+    if (fNames.length > 0) {
+      fNames.forEach((n, i) => {
+        let isActive = currentFloor ? (n === currentFloor) : (i === 0);
+        let btn = document.createElement('button');
+        btn.className = `nav-link ${isActive ? 'active' : ''}`;
+        btn.setAttribute('data-tab-name', n);
+        btn.innerHTML = `<span class="tab-label">${n}</span><span class="tab-match-badge" style="display:none;">0</span>`;
+        btn.onclick = () => renderFloor(n);
+        let li = document.createElement('li'); li.className = 'nav-item'; li.appendChild(btn);
+        floorTabsEl.appendChild(li);
+      });
+    }
+  }
+
+  function initApp(response) {
+    isInitialized = true;
+    document.getElementById('loading').style.display = 'none';
+    allOfficeData = response.office || {};
+    allRoomsData = response.classroom || {};
+    officeOrder = response.officeOrder || [];
+    classroomOrder = response.classroomOrder || [];
+
+    applyDynamicStatus();
+    buildTabs();
+
+    const oNames = getOrderedKeys(allOfficeData, officeOrder);
+    if (oNames.length > 0) renderOffice(oNames[0]);
+
+    const fNames = getOrderedKeys(allRoomsData, classroomOrder);
+    if (fNames.length > 0) renderFloor(fNames[0]);
+
+    switchView('office');
+  }
+
+  function updateAppData(response) {
+    allOfficeData = response.office || {};
+    allRoomsData = response.classroom || {};
+    officeOrder = response.officeOrder || [];
+    classroomOrder = response.classroomOrder || [];
+    applyDynamicStatus();
+    buildTabs();
+
+    const oNames = getOrderedKeys(allOfficeData, officeOrder);
+    if (currentOffice && allOfficeData[currentOffice]) renderOffice(currentOffice);
+    else if (oNames.length > 0) renderOffice(oNames[0]);
+
+    const fNames = getOrderedKeys(allRoomsData, classroomOrder);
+    if (currentFloor && allRoomsData[currentFloor]) renderFloor(currentFloor);
+    else if (fNames.length > 0) renderFloor(fNames[0]);
+  }
+
+  // ==========================================
+  // 課表背面生成與 Yahoo 輪播切換邏輯（含當節高亮）
+  // ==========================================
+  function generateScheduleHtml(fullSchedule, dayNum, type) {
+    const ds = (fullSchedule && fullSchedule[dayNum]) ? fullSchedule[dayNum] : null;
+    const validPeriods = ds
+      ? Object.keys(ds).filter(p => String(p) !== '0' && ds[p] && String(ds[p]).trim() !== '').sort((a,b) => Number(a) - Number(b))
+      : [];
+
+    if (validPeriods.length === 0) {
+      return '<div style="font-size: 0.88em; color: #64748b; margin-top: 28px; text-align: center;">本日無排課</div>';
+    }
+
+    let html = '<ul class="schedule-list">';
+    validPeriods.forEach(p => {
+      const val = String(ds[p] || '').trim();
+      const isNow = (dayNum === globalRealDay && Number(p) === globalCurrentPeriod && globalCurrentPeriod > 0);
+      const nowCls = isNow ? 'current-period-row' : '';
+      const nowTag = isNow ? '<span class="now-badge">NOW</span>' : '';
+
+      if (type === 'class') {
+        const m = val.match(/\((.*?)\)/);
+        if (m && m[1] && m[1].trim() !== '') {
+          const tName = m[1].trim();
+          html += `<li class="schedule-link-row ${nowCls}" onclick="scheduleRowJump(event, 'office', '${escapeJsStr(tName)}')" title="跳轉至 ${tName} 老師座位"><span class="period">第${p}節</span><span class="sched-text">${val}</span>${nowTag}<span class="jump-arrow">↗</span></li>`;
+        } else {
+          html += `<li class="${nowCls}"><span class="period">第${p}節</span><span class="sched-text">${val}</span>${nowTag}</li>`;
+        }
+      } else if (type === 'office') {
+        const m = val.match(/^([a-zA-Z0-9]+)/);
+        if (m && m[1] && m[1].trim() !== '') {
+          const cName = m[1].trim();
+          html += `<li class="schedule-link-row ${nowCls}" onclick="scheduleRowJump(event, 'class', '${escapeJsStr(cName)}')" title="跳轉至 ${cName} 班教室"><span class="period">第${p}節</span><span class="sched-text">${val}</span>${nowTag}<span class="jump-arrow">↗</span></li>`;
+        } else {
+          html += `<li class="${nowCls}"><span class="period">第${p}節</span><span class="sched-text">${val}</span>${nowTag}</li>`;
+        }
+      } else {
+        html += `<li class="${nowCls}"><span class="period">第${p}節</span><span class="sched-text">${val}</span>${nowTag}</li>`;
+      }
+    });
+    return html + '</ul>';
+  }
+
+  function generateDotsHtml(type, mapName, id, activeDay) {
+    let html = '';
+    const dayLabels = ['', '週一', '週二', '週三', '週四', '週五'];
+    const safeMap = escapeJsStr(mapName);
+    const safeId = escapeJsStr(id);
+    for (let d = 1; d <= 5; d++) {
+      let activeCls = (d === activeDay) ? 'active' : '';
+      html += `<div class="dot-hit ${activeCls}" onclick="setDayObj(event, '${type}', '${safeMap}', '${safeId}', ${d})" title="${dayLabels[d]}"><span class="dot-indicator"></span></div>`;
+    }
+    return html;
+  }
+
+  function buildCardBackHtml(type, mapName, id, fullSchedule, activeDay) {
+    const dayNames = ['日','一','二','三','四','五','六'];
+    const safeMap = escapeJsStr(mapName);
+    const safeId = escapeJsStr(id);
+    return `
+      <div class="schedule-header">
+        <div class="day-title" id="title-${type}-${id}" title="點擊返回正面">
+          <span>星期${dayNames[activeDay]} 課表</span>
+          <span class="flip-back-hint">↩</span>
+        </div>
+        <div class="dots-bar" id="dots-${type}-${id}" onclick="event.stopPropagation()">
+          ${generateDotsHtml(type, mapName, id, activeDay)}
+        </div>
+      </div>
+      <button class="side-nav-btn prev" onclick="changeDayObj(event, '${type}', '${safeMap}', '${safeId}', -1)" title="前一天">‹</button>
+      <button class="side-nav-btn next" onclick="changeDayObj(event, '${type}', '${safeMap}', '${safeId}', 1)" title="後一天">›</button>
+      <div class="schedule-content" id="list-${type}-${id}" onclick="event.stopPropagation()" onmousedown="isTouchDragging=false" ontouchstart="handleTouchStart(event)" ontouchmove="handleTouchMove(event)" ontouchend="handleTouchEnd(event, '${type}', '${safeMap}', '${safeId}')">
+        ${generateScheduleHtml(fullSchedule, activeDay, type)}
+      </div>
+    `;
+  }
+
+  function setDayObj(event, type, mapName, id, targetDay) {
+    if (event) event.stopPropagation();
+    let obj = (type === 'office') ? allOfficeData[mapName].find(s=>s.id===id) : allRoomsData[mapName].find(r=>r.id===id);
+    if (!obj) return;
+
+    const backEl = document.getElementById(`back-${type}-${id}`);
+    if (targetDay > 5) targetDay = 1;
+    if (targetDay < 1) targetDay = 5;
+    backEl.setAttribute('data-view-day', targetDay);
+
+    const titleEl = document.getElementById(`title-${type}-${id}`);
+    if (titleEl) {
+      titleEl.innerHTML = `<span>星期${['日','一','二','三','四','五','六'][targetDay]} 課表</span><span class="flip-back-hint">↩</span>`;
+    }
+
+    const dotsEl = document.getElementById(`dots-${type}-${id}`);
+    if (dotsEl) dotsEl.innerHTML = generateDotsHtml(type, mapName, id, targetDay);
+
+    const listEl = document.getElementById(`list-${type}-${id}`);
+    if (listEl) {
+      listEl.classList.remove('schedule-fade');
+      void listEl.offsetWidth;
+      listEl.innerHTML = generateScheduleHtml(obj.fullSchedule, targetDay, type);
+      listEl.scrollTop = 0;
+      listEl.classList.add('schedule-fade');
+    }
+  }
+
+  function changeDayObj(event, type, mapName, id, delta) {
+    if (event) event.stopPropagation();
+    const backEl = document.getElementById(`back-${type}-${id}`);
+    if (!backEl) return;
+    let viewDay = parseInt(backEl.getAttribute('data-view-day'), 10) + delta;
+    if (viewDay > 5) viewDay = 1;
+    if (viewDay < 1) viewDay = 5;
+    setDayObj(event, type, mapName, id, viewDay);
+  }
+
+  function handleTouchStart(event) {
+    isTouchDragging = false;
+    if (event.touches && event.touches.length > 0) {
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+    }
+  }
+
+  function handleTouchMove(event) {
+    if (!event.touches || event.touches.length === 0) return;
+    if (Math.abs(event.touches[0].clientX - touchStartX) > 10 || Math.abs(event.touches[0].clientY - touchStartY) > 10) {
+      isTouchDragging = true;
+    }
+  }
+
+  function handleTouchEnd(event, type, mapName, id) {
+    if (!event.changedTouches || event.changedTouches.length === 0) return;
+    const diffX = event.changedTouches[0].clientX - touchStartX;
+    const diffY = event.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 35) {
+      changeDayObj(event, type, mapName, id, diffX < 0 ? 1 : -1);
+    }
+    setTimeout(() => { isTouchDragging = false; }, 350);
+  }
+
+  // ==========================================
+  // 搜尋與狀態快速篩選 (Real-time Filter + Quick Chips)
+  // ==========================================
+  function updateQuickFilterChipUI(type) {
+    if (type === 'office') {
+      document.querySelectorAll('#officeFilterChips .filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === officeQuickFilter);
+      });
+    } else {
+      document.querySelectorAll('#classFilterChips .filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === classQuickFilter);
+      });
+    }
+  }
+
+  function setOfficeQuickFilter(filterType) {
+    officeQuickFilter = filterType;
+    updateQuickFilterChipUI('office');
+    liveFilterOffice(false);
+  }
+
+  function setClassQuickFilter(filterType) {
+    classQuickFilter = filterType;
+    updateQuickFilterChipUI('class');
+    liveFilterClass(false);
+  }
+
+  function matchesOfficeQuickFilter(s) {
+    if (officeQuickFilter === 'all') return true;
+    const hasPerson = Boolean(s.name && s.name.trim() !== '');
+    if (!hasPerson) return false;
+    if (officeQuickFilter === 'present') return s.status === '在位';
+    if (officeQuickFilter === 'busy') return s.status === '上課中' || s.status === '導師時間';
+    if (officeQuickFilter === 'homeroom') return Boolean(s.homeroomClass);
+    return true;
+  }
+
+  function matchesClassQuickFilter(r) {
+    if (classQuickFilter === 'all') return true;
+    const hasClass = Boolean(r.className && r.className.trim() !== '');
+    if (!hasClass) return false;
+    const isFree = !r.currentSubject || r.currentSubject === '空堂 / 無課' || r.currentSubject === '空堂 / 自修' || r.currentSubject === '下課時間';
+    if (classQuickFilter === 'inclass') return !isFree;
+    if (classQuickFilter === 'free') return isFree;
+    return true;
+  }
+
+  function isSeatMatch(s, q) {
+    if (!matchesOfficeQuickFilter(s)) return false;
+    if (!q) return true;
+    const kw = q.toLowerCase();
+    return Boolean(
+      (s.name && s.name.toLowerCase().includes(kw)) ||
+      (s.id && s.id.toLowerCase().includes(kw)) ||
+      (s.dept && s.dept.toLowerCase().includes(kw)) ||
+      (s.ext && String(s.ext).toLowerCase().includes(kw)) ||
+      (s.homeroomClass && String(s.homeroomClass).toLowerCase().includes(kw)) ||
+      (s.classLocation && s.classLocation.toLowerCase().includes(kw)) ||
+      (s.extraInfo && s.extraInfo.some(e => e.label.toLowerCase().includes(kw) || e.value.toLowerCase().includes(kw)))
+    );
+  }
+
+  function isRoomMatch(r, q) {
+    if (!matchesClassQuickFilter(r)) return false;
+    if (!q) return true;
+    const kw = q.toLowerCase();
+    return Boolean(
+      (r.className && r.className.toLowerCase().includes(kw)) ||
+      (r.id && r.id.toLowerCase().includes(kw)) ||
+      (r.teacher && r.teacher.toLowerCase().includes(kw)) ||
+      (r.ext && String(r.ext).toLowerCase().includes(kw)) ||
+      (r.note && r.note.toLowerCase().includes(kw)) ||
+      (r.currentSubject && r.currentSubject.toLowerCase().includes(kw)) ||
+      (r.extraInfo && r.extraInfo.some(e => e.label.toLowerCase().includes(kw) || e.value.toLowerCase().includes(kw)))
+    );
+  }
+
+  function updateOfficeStats(officeName) {
+    const seats = allOfficeData[officeName] || [];
+    const occupied = seats.filter(s => s.name && s.name.trim() !== '');
+    const present = occupied.filter(s => s.status === '在位').length;
+    const busy = occupied.filter(s => s.status === '上課中' || s.status === '導師時間').length;
+    const homeroom = occupied.filter(s => Boolean(s.homeroomClass)).length;
+
+    document.getElementById('cntOffAll').innerText = seats.length;
+    document.getElementById('cntOffPresent').innerText = present;
+    document.getElementById('cntOffBusy').innerText = busy;
+    document.getElementById('cntOffHomeroom').innerText = homeroom;
+  }
+
+  function updateClassStats(floorName) {
+    const rooms = allRoomsData[floorName] || [];
+    const occupied = rooms.filter(r => r.className && r.className.trim() !== '');
+    const inClass = occupied.filter(r => r.currentSubject && r.currentSubject !== '空堂 / 無課' && r.currentSubject !== '空堂 / 自修' && r.currentSubject !== '下課時間').length;
+    const free = occupied.length - inClass;
+
+    document.getElementById('cntClsAll').innerText = rooms.length;
+    document.getElementById('cntClsInClass').innerText = inClass;
+    document.getElementById('cntClsFree').innerText = free;
+  }
+
+  function applyOfficeCardFilterVisuals() {
+    const q = document.getElementById('searchInputOffice').value.trim();
+    const isFiltering = Boolean(q || officeQuickFilter !== 'all');
+    const seats = allOfficeData[currentOffice] || [];
+    seats.forEach(s => {
+      const el = document.getElementById(`seat-office-${s.id}`);
+      if (!el) return;
+      if (!isFiltering) {
+        el.classList.remove('filter-dimmed', 'filter-matched');
+      } else if (isSeatMatch(s, q)) {
+        el.classList.remove('filter-dimmed');
+        el.classList.add('filter-matched');
+      } else {
+        el.classList.add('filter-dimmed');
+        el.classList.remove('filter-matched');
+      }
+    });
+  }
+
+  function liveFilterOffice(allowAutoSwitch = true) {
+    document.getElementById('teacherSelect').value = '';
+    const q = document.getElementById('searchInputOffice').value.trim();
+    const clearBtn = document.getElementById('clearBtnOffice');
+    if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+
+    const hintEl = document.getElementById('officeFilterHint');
+    clearFx();
+
+    const isFiltering = Boolean(q || officeQuickFilter !== 'all');
+    if (!isFiltering) {
+      hintEl.innerText = '';
+      document.querySelectorAll('#officeTabs .tab-match-badge').forEach(b => b.style.display = 'none');
+      applyOfficeCardFilterVisuals();
+      return;
+    }
+
+    let totalMatches = 0;
+    let firstMatchedOffice = '';
+    let currentOfficeMatches = 0;
+
+    getOrderedKeys(allOfficeData, officeOrder).forEach(off => {
+      const arr = allOfficeData[off] || [];
+      const count = arr.filter(s => isSeatMatch(s, q)).length;
+      totalMatches += count;
+      if (count > 0 && !firstMatchedOffice) firstMatchedOffice = off;
+      if (off === currentOffice) currentOfficeMatches = count;
+
+      const tabBtn = document.querySelector(`#officeTabs .nav-link[data-tab-name="${CSS.escape(off)}"]`);
+      if (tabBtn) {
+        const badge = tabBtn.querySelector('.tab-match-badge');
+        if (badge) {
+          badge.innerText = count;
+          badge.style.display = count > 0 ? 'inline-block' : 'none';
+        }
+      }
+    });
+
+    if (allowAutoSwitch && q && currentOfficeMatches === 0 && firstMatchedOffice && firstMatchedOffice !== currentOffice) {
+      renderOffice(firstMatchedOffice);
+    } else {
+      applyOfficeCardFilterVisuals();
+    }
+
+    const filterLabelMap = { all: '', present: '「目前在位」', busy: '「上課 / 導師時間」', homeroom: '「導師」' };
+    const filterDesc = [filterLabelMap[officeQuickFilter], q ? `「${q}」` : ''].filter(Boolean).join(' ＋ ');
+    hintEl.innerText = totalMatches > 0
+      ? `🔍 全校共找到 ${totalMatches} 筆符合 ${filterDesc} 的座位（本室 ${currentOfficeMatches} 筆）`
+      : `⚠️ 找不到符合 ${filterDesc} 的座位資料`;
+  }
+
+  function applyClassCardFilterVisuals() {
+    const q = document.getElementById('searchInputClass').value.trim();
+    const isFiltering = Boolean(q || classQuickFilter !== 'all');
+    const rooms = allRoomsData[currentFloor] || [];
+    rooms.forEach(r => {
+      const el = document.getElementById(`seat-class-${r.id}`);
+      if (!el) return;
+      if (!isFiltering) {
+        el.classList.remove('filter-dimmed', 'filter-matched');
+      } else if (isRoomMatch(r, q)) {
+        el.classList.remove('filter-dimmed');
+        el.classList.add('filter-matched');
+      } else {
+        el.classList.add('filter-dimmed');
+        el.classList.remove('filter-matched');
+      }
+    });
+  }
+
+  function liveFilterClass(allowAutoSwitch = true) {
+    document.getElementById('classSelect').value = '';
+    const q = document.getElementById('searchInputClass').value.trim();
+    const clearBtn = document.getElementById('clearBtnClass');
+    if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+
+    const hintEl = document.getElementById('classFilterHint');
+    clearFx();
+
+    const isFiltering = Boolean(q || classQuickFilter !== 'all');
+    if (!isFiltering) {
+      hintEl.innerText = '';
+      document.querySelectorAll('#floorTabs .tab-match-badge').forEach(b => b.style.display = 'none');
+      applyClassCardFilterVisuals();
+      return;
+    }
+
+    let totalMatches = 0;
+    let firstMatchedFloor = '';
+    let currentFloorMatches = 0;
+
+    getOrderedKeys(allRoomsData, classroomOrder).forEach(fl => {
+      const arr = allRoomsData[fl] || [];
+      const count = arr.filter(r => isRoomMatch(r, q)).length;
+      totalMatches += count;
+      if (count > 0 && !firstMatchedFloor) firstMatchedFloor = fl;
+      if (fl === currentFloor) currentFloorMatches = count;
+
+      const tabBtn = document.querySelector(`#floorTabs .nav-link[data-tab-name="${CSS.escape(fl)}"]`);
+      if (tabBtn) {
+        const badge = tabBtn.querySelector('.tab-match-badge');
+        if (badge) {
+          badge.innerText = count;
+          badge.style.display = count > 0 ? 'inline-block' : 'none';
+        }
+      }
+    });
+
+    if (allowAutoSwitch && q && currentFloorMatches === 0 && firstMatchedFloor && firstMatchedFloor !== currentFloor) {
+      renderFloor(firstMatchedFloor);
+    } else {
+      applyClassCardFilterVisuals();
+    }
+
+    const filterLabelMap = { all: '', inclass: '「目前上課中」', free: '「空堂 / 下課」' };
+    const filterDesc = [filterLabelMap[classQuickFilter], q ? `「${q}」` : ''].filter(Boolean).join(' ＋ ');
+    hintEl.innerText = totalMatches > 0
+      ? `🔍 全校共找到 ${totalMatches} 間符合 ${filterDesc} 的教室（本棟 ${currentFloorMatches} 間）`
+      : `⚠️ 找不到符合 ${filterDesc} 的班級或教室資料`;
+  }
+
+  // ==========================================
+  // 辦公室邏輯區塊
+  // ==========================================
+  function updateDropdownOffice(name) {
+    const sel = document.getElementById('teacherSelect');
+    sel.innerHTML = '<option value="">-- 本室名單 (依筆畫) --</option>';
+    if (!allOfficeData[name]) return;
+    let list = allOfficeData[name].filter(s => s.name && s.name.trim() !== '').sort((a,b) => a.name.localeCompare(b.name, 'zh-TW', {collation: 'stroke'}));
+    list.forEach(t => { let opt = document.createElement('option'); opt.value = t.id; opt.innerText = t.name; sel.appendChild(opt); });
+  }
+
+  function selectFromDropdownOffice() {
+    const id = document.getElementById('teacherSelect').value; if (!id) return;
+    document.getElementById('searchInputOffice').value = '';
+    officeQuickFilter = 'all';
+    updateQuickFilterChipUI('office');
+    liveFilterOffice(false);
+    setTimeout(() => {
+      let el = document.getElementById(`seat-office-${id}`);
+      if (el) { el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}); el.classList.add('flash-active'); }
+    }, 100);
+  }
+
+  function renderOffice(officeName) {
+    currentOffice = officeName;
+    document.querySelectorAll('#officeTabs .nav-link').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-tab-name') === officeName));
+    updateDropdownOffice(officeName);
+    updateOfficeStats(officeName);
+
+    const map = document.getElementById('officeMap'); map.innerHTML = '';
+    const seats = allOfficeData[officeName]; if (!seats) return;
+
+    const cols = {};
+    seats.forEach(s => { let c = parseInt(s.id.split('-')[0], 10); if (!cols[c]) cols[c] = []; cols[c].push(s); });
+
+    Object.keys(cols).map(Number).sort((a,b)=>a-b).forEach(c => {
+      cols[c].sort((a,b) => parseInt(a.id.split('-')[1], 10) - parseInt(b.id.split('-')[1], 10));
+      const colDiv = document.createElement('div');
+      colDiv.className = 'col d-flex flex-column gap-2';
+      colDiv.style.minWidth = '155px';
+      let html = '';
+
+      cols[c].forEach(s => {
+        let ept = !s.name || !s.name.trim();
+        let statusTone = 'card-status-green';
+        let st='', loc='', ext='', dep='', dot='status-green', dynExtHtml='';
+        let dName = ept ? '空位' : s.name;
+
+        if (!ept) {
+          if (s.ext) {
+            ext = `<div class="ext-pill" onclick="copyExt(event, '${escapeJsStr(s.ext)}')" title="點擊複製分機號碼">📞 ${s.ext}</div>`;
+          }
+          if (s.dept) dep = `<div class="dept-label">${s.dept}</div>`;
+
+          if (s.status === '上課中' || s.status === '導師時間') {
+            dot = 'status-red';
+            statusTone = 'card-status-red';
+            st = `<span class="status-small red-text">(${s.status})</span>`;
+            let q = (s.classLocation.match(/^[a-zA-Z0-9]+/) || [])[0] || s.classLocation;
+            loc = `<div class="location-label red-link" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(q)}')" title="跳轉至 ${q} 班教室">👉 ${s.classLocation}</div>`;
+          } else if (s.status !== '在位' && s.status !== '') {
+            dot = 'status-yellow';
+            statusTone = 'card-status-yellow';
+            st = `<span class="status-small yellow-text">(${s.status})</span>`;
+          }
+
+          if (s.extraInfo && s.extraInfo.length > 0) {
+            s.extraInfo.forEach(info => {
+              dynExtHtml += `<div class="dynamic-extra-label">${info.label}：<span>${info.value}</span></div>`;
+            });
+          }
+        }
+
+        let fc = ept ? 'flip-card-front empty-seat' : `flip-card-front ${statusTone}`;
+        let bk = ept ? '' : buildCardBackHtml('office', officeName, s.id, s.fullSchedule, globalCurrentDay);
+
+        let nameSection = '';
+        if (!ept && s.homeroomClass) {
+          nameSection = `
+            <div class="name-wrapper cross-link-row" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(s.homeroomClass)}')" title="跳轉至 ${s.homeroomClass} 班">
+              <span style="color:#fbbf24; font-size:1.08rem; font-weight:800;">${s.homeroomClass}</span>
+              <div class="name-label">${dName}</div>
+              <span style="color:#fbbf24; font-size:1.02rem; font-weight:800;">導師</span>
+              ${st}
+            </div>`;
+        } else {
+          nameSection = `<div class="name-wrapper">${dep}<div class="name-label">${dName}</div>${st}</div>`;
+        }
+
+        const topRow = `<div class="seat-top-row"><span class="seat-id-badge">${s.id}</span>${!ept ? `<span class="status-dot-inline ${dot}" title="${s.status || '在位'}"></span>` : ''}</div>`;
+        const hintFooter = ept ? '' : `<div class="flip-hint-footer">點擊翻看課表 ↻</div>`;
+
+        html += `<div class="seat-card ${ept ? 'is-empty' : ''}" id="seat-office-${s.id}" ${!ept ? `onclick="toggleCardFlip(this)"` : ''}><div class="flip-card-inner"><div class="${fc}">${topRow}${nameSection}${loc}${ext}${dynExtHtml}${hintFooter}</div><div class="flip-card-back" id="back-office-${s.id}" data-view-day="${globalCurrentDay}">${bk}</div></div></div>`;
+      });
+      colDiv.innerHTML = html; map.appendChild(colDiv);
+    });
+
+    updateUnflipButtons();
+    applyOfficeCardFilterVisuals();
+  }
+
+  function searchOffice() {
+    document.getElementById('teacherSelect').value = '';
+    const q = document.getElementById('searchInputOffice').value.trim();
+    if (!q) return;
+    liveFilterOffice(true);
+
+    let ts = (allOfficeData[currentOffice] || []).find(s => isSeatMatch(s, q));
+    let tOff = currentOffice;
+    if (!ts) {
+      for (const off of getOrderedKeys(allOfficeData, officeOrder)) {
+        ts = (allOfficeData[off] || []).find(s => isSeatMatch(s, q));
+        if (ts) { tOff = off; break; }
+      }
+    }
+    if (ts) {
+      if (currentOffice !== tOff) renderOffice(tOff);
+      clearFx();
+      setTimeout(() => {
+        let el = document.getElementById(`seat-office-${ts.id}`);
+        if (el) { el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}); el.classList.add('flash-active'); }
+      }, 100);
+    } else {
+      showToast(`⚠️ 找不到符合「${q}」的座位資料`, 'warn');
+    }
+  }
+
+  function clearSearchOffice() {
+    document.getElementById('searchInputOffice').value = '';
+    document.getElementById('teacherSelect').value = '';
+    officeQuickFilter = 'all';
+    updateQuickFilterChipUI('office');
+    liveFilterOffice(false);
+    clearFx();
+  }
+
+  // ==========================================
+  // 班級邏輯區塊
+  // ==========================================
+  function updateDropdownClass(name) {
+    const sel = document.getElementById('classSelect');
+    sel.innerHTML = '<option value="">-- 本棟班級 --</option>';
+    if (!allRoomsData[name]) return;
+    let list = allRoomsData[name].filter(r => r.className && r.className.trim() !== '').sort((a,b) => a.className.localeCompare(b.className));
+    list.forEach(r => { let opt = document.createElement('option'); opt.value = r.id; opt.innerText = r.className + '班'; sel.appendChild(opt); });
+  }
+
+  function selectFromDropdownClass() {
+    const id = document.getElementById('classSelect').value; if (!id) return;
+    document.getElementById('searchInputClass').value = '';
+    classQuickFilter = 'all';
+    updateQuickFilterChipUI('class');
+    liveFilterClass(false);
+    setTimeout(() => {
+      let el = document.getElementById(`seat-class-${id}`);
+      if (el) { el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}); el.classList.add('flash-active'); }
+    }, 100);
+  }
+
+  function renderFloor(floorName) {
+    currentFloor = floorName;
+    document.querySelectorAll('#floorTabs .nav-link').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-tab-name') === floorName));
+    updateDropdownClass(floorName);
+    updateClassStats(floorName);
+
+    const map = document.getElementById('classroomMap'); map.innerHTML = '';
+    const rooms = allRoomsData[floorName]; if (!rooms) return;
+
+    const fls = {};
+    rooms.forEach(r => { let f = parseInt(r.id.split('-')[0], 10); if (!fls[f]) fls[f] = []; fls[f].push(r); });
+
+    Object.keys(fls).map(Number).sort((a,b)=>b-a).forEach(fNum => {
+      fls[fNum].sort((a,b) => parseInt(a.id.split('-')[1], 10) - parseInt(b.id.split('-')[1], 10));
+
+      const fw = document.createElement('div');
+      fw.className = 'floor-row-wrap';
+      fw.innerHTML = `<div class="floor-sticky-badge"><h3>${fNum}F</h3></div>`;
+      const row = document.createElement('div');
+      row.className = 'd-flex flex-nowrap gap-3 flex-grow-1';
+
+      let html = '';
+      fls[fNum].forEach(r => {
+        let ept = !r.className || !r.className.trim();
+        let fc = ept ? 'flip-card-front empty-room' : 'flip-card-front';
+        let dC = ept ? '空教室' : r.className;
+        let nt='', inf='', dynExtHtml='';
+
+        if (!ept) {
+          nt = (r.note && r.note.trim()) ? `<div class="note-top-label">${r.note}</div>` : `<div style="min-height:26px;width:100%;margin-bottom:2px;flex-shrink:0;"></div>`;
+          let th = r.teacher
+            ? `<div class="cross-link" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(r.teacher)}')">👉 導師：${r.teacher}</div>`
+            : `<div style="color:#64748b;font-size:0.88rem;margin-top:4px;">無導師資料</div>`;
+
+          let sb = `<div class="current-subject">${r.currentSubject}</div>`;
+          if (r.currentSubject && r.currentSubject.includes('(')) {
+            let m = r.currentSubject.match(/\((.*?)\)/);
+            if (m && m[1]) sb = `<div class="current-subject subject-link" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(m[1])}')" title="查看 ${m[1]} 老師位置">👉 ${r.currentSubject}</div>`;
+          }
+
+          let extHtml = r.ext ? `<div class="ext-pill" onclick="copyExt(event, '${escapeJsStr(r.ext)}')" title="點擊複製教室分機">📞 ${r.ext}</div>` : '';
+
+          if (r.extraInfo && r.extraInfo.length > 0) {
+            r.extraInfo.forEach(info => {
+              dynExtHtml += `<div class="dynamic-extra-label">${info.label}：<span>${info.value}</span></div>`;
+            });
+          }
+
+          inf = `${sb}${th}${extHtml}${dynExtHtml}`;
+        }
+
+        let bk = ept ? '' : buildCardBackHtml('class', floorName, r.id, r.fullSchedule, globalCurrentDay);
+        const hintFooter = ept ? '' : `<div class="flip-hint-footer">點擊翻看課表 ↻</div>`;
+
+        html += `<div class="seat-card ${ept ? 'is-empty' : ''}" id="seat-class-${r.id}" ${!ept ? `onclick="toggleCardFlip(this)"` : ''}><div class="flip-card-inner"><div class="${fc}">${nt}<div class="class-name">${dC}</div>${inf}${hintFooter}</div><div class="flip-card-back" id="back-class-${r.id}" data-view-day="${globalCurrentDay}">${bk}</div></div></div>`;
+      });
+
+      row.innerHTML = html;
+      fw.appendChild(row);
+      map.appendChild(fw);
+    });
+
+    updateUnflipButtons();
+    applyClassCardFilterVisuals();
+  }
+
+  function searchClass() {
+    document.getElementById('classSelect').value = '';
+    const q = document.getElementById('searchInputClass').value.trim();
+    if (!q) return;
+    liveFilterClass(true);
+
+    let tr = (allRoomsData[currentFloor] || []).find(r => isRoomMatch(r, q));
+    let tFl = currentFloor;
+    if (!tr) {
+      for (const fl of getOrderedKeys(allRoomsData, classroomOrder)) {
+        tr = (allRoomsData[fl] || []).find(r => isRoomMatch(r, q));
+        if (tr) { tFl = fl; break; }
+      }
+    }
+    if (tr) {
+      if (currentFloor !== tFl) renderFloor(tFl);
+      clearFx();
+      setTimeout(() => {
+        let el = document.getElementById(`seat-class-${tr.id}`);
+        if (el) { el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}); el.classList.add('flash-active'); }
+      }, 100);
+    } else {
+      showToast(`⚠️ 找不到符合「${q}」的班級或教室資料`, 'warn');
+    }
+  }
+
+  function clearSearchClass() {
+    document.getElementById('searchInputClass').value = '';
+    document.getElementById('classSelect').value = '';
+    classQuickFilter = 'all';
+    updateQuickFilterChipUI('class');
+    liveFilterClass(false);
+    clearFx();
+  }
+
+  function clearFx() {
+    document.querySelectorAll('.flash-active').forEach(el => el.classList.remove('flash-active'));
+    document.querySelectorAll('.seat-card.flipped').forEach(el => el.classList.remove('flipped'));
+    updateUnflipButtons();
+  }
+</script>
+</body>
+</html>
