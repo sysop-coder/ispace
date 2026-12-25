@@ -14,8 +14,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- SheetJS：前端直接產生 .xlsx 檔案 -->
   <script src="https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js"></script>
-  <!-- 獨立 Firebase 設定檔 -->
-  <script src="./firebase-config.js"></script>
   <style>
     :root {
       --bg-base: #0b0f17;
@@ -748,58 +746,590 @@
       border-color: rgba(255, 255, 255, 0.16);
     }
 
-    /* 辦公室卡片尺寸與狀態頂邊 */
-    #officeView .seat-card { height: 196px; width: 100%; }
+    /* ==========================================
+       辦公室卡片：方案 O1-B 同源置中微膠囊風（鮮明 📞 電話圖示 + 動態欄位自然延伸）
+       ========================================== */
+    #officeView .seat-card { height: 214px; width: 100%; }
     #officeView .flip-card-front {
-      background: var(--surface-card-office);
-      padding: 10px 8px 10px;
+      position: relative;
+      background: linear-gradient(180deg, #132233 0%, #0c1522 100%);
+      padding: 12px 12px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-    }
-    #officeView .flip-card-front.card-status-green { border-top: 3px solid rgba(16, 185, 129, 0.75); }
-    #officeView .flip-card-front.card-status-red { border-top: 3px solid rgba(244, 63, 94, 0.9); }
-    #officeView .flip-card-front.card-status-yellow { border-top: 3px solid rgba(251, 191, 36, 0.85); }
-
-    /* 班級卡片尺寸 */
-    #classroomView .seat-card { height: 228px; flex: 1 1 0; min-width: 235px; }
-    #classroomView .flip-card-front {
-      background: var(--surface-card-class);
-      padding: 12px 10px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      border-top: 3px solid rgba(56, 189, 248, 0.55);
-    }
-
-    /* 班級卡片頂列：左黃色空間標籤、中大字班級名稱、右分機膠囊 */
-    .class-top-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
+      justify-content: space-between;
       gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    #officeView .flip-card-front.office-tone-busy {
+      background: linear-gradient(180deg, #251722 0%, #13101a 100%);
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+    #officeView .flip-card-front.office-tone-warn {
+      background: linear-gradient(180deg, #241c24 0%, #13111a 100%);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    #officeView .seat-card:not(.is-empty):hover .flip-card-front {
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    #officeView .seat-card:not(.is-empty):hover .flip-card-front.office-tone-busy {
+      border-color: rgba(251, 113, 133, 0.62);
+    }
+    #officeView .seat-card:not(.is-empty):hover .flip-card-front.office-tone-warn {
+      border-color: rgba(251, 191, 36, 0.6);
+    }
+
+    /* 辦公室 O1-B 柔和霓虹背光與頂部極細發光飾條 */
+    .office-o1-glow {
+      position: absolute;
+      top: -46px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 176px;
+      height: 108px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.22);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .office-tone-busy .office-o1-glow { background: rgba(244, 63, 94, 0.26); }
+    .office-tone-warn .office-o1-glow { background: rgba(251, 191, 36, 0.24); }
+
+    .office-o1-topline {
+      position: absolute;
+      top: 0;
+      left: 20px;
+      right: 20px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.85), transparent);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .office-tone-busy .office-o1-topline {
+      background: linear-gradient(90deg, transparent, rgba(251, 113, 133, 0.9), transparent);
+    }
+    .office-tone-warn .office-o1-topline {
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.9), transparent);
+    }
+
+    /* 辦公室頂部正中央三段微膠囊：座號 ｜ 📞 分機 ｜ ● 狀態 */
+    .office-o1-pill {
+      position: relative;
+      z-index: 2;
+      max-width: 100%;
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      font-size: 0.7rem;
+      font-weight: 700;
       flex-shrink: 0;
     }
-    .class-top-left {
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      min-width: 0;
+    .office-o1-id {
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .class-top-center {
+    .office-o1-ext {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: #bae6fd;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .office-o1-sep {
+      width: 1px;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+    .office-o1-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .office-o1-status.st-present { color: #6ee7b7; }
+    .office-o1-status.st-busy { color: #fda4af; }
+    .office-o1-status.st-warn { color: #fcd34d; }
+    .office-o1-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .st-present .office-o1-dot { background: #34d399; box-shadow: 0 0 6px #34d399; }
+    .st-busy .office-o1-dot { background: #fb7185; box-shadow: 0 0 6px #fb7185; }
+    .st-warn .office-o1-dot { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
+
+    /* 共用鮮明 📞 彩色電話圖示 */
+    .phone-emoji {
+      font-size: 0.96em;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* 辦公室 O1-B 中央核心區：大字姓名在上、科別/導師微標在下、上課去向跳轉 */
+    .office-o1-center {
+      position: relative;
+      z-index: 2;
+      width: 100%;
       display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
+      text-align: center;
+      margin: auto 0;
+      gap: 4px;
+      padding: 0 2px;
+    }
+    .office-o1-name {
+      border: none;
+      background: transparent;
+      font-size: 1.66rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.15;
+      letter-spacing: 1px;
+      padding: 2px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.1);
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .office-o1-name:hover {
+      background: rgba(56, 189, 248, 0.2);
+      color: #bae6fd;
+    }
+    .office-o1-name:active { transform: scale(0.95); }
+
+    .office-o1-role {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #94a3b8;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .office-o1-homeroom-btn {
+      display: inline-flex;
       align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      color: #fcd34d;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .office-o1-homeroom-btn:hover {
+      background: rgba(251, 191, 36, 0.32);
+      color: #fff;
+    }
+
+    .office-o1-loc-btn {
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 96%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .office-o1-loc-btn.loc-busy {
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+    .office-o1-loc-btn.loc-busy:hover {
+      background: rgba(244, 63, 94, 0.38);
+      color: #fff;
+    }
+    .office-o1-loc-btn.loc-warn {
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+    .office-o1-loc-btn.loc-warn:hover {
+      background: rgba(251, 191, 36, 0.36);
+      color: #fff;
+    }
+
+    /* 辦公室 O1-B 底部列（與班級方案 E 同源，動態欄位自然往下延伸） */
+    .office-o1-footer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .office-o1-footer-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.7rem;
+      line-height: 1.3;
+    }
+    .office-o1-hint {
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       min-width: 0;
     }
-    .class-top-right {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
+    .office-o1-meta-primary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
       min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .office-o1-footer-extra {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.68rem;
+      line-height: 1.3;
+      padding-top: 2px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.07);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .office-o1-flip-tag {
+      color: #64748b;
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.2s ease;
+    }
+    #officeView .seat-card:not(.is-empty):hover .office-o1-flip-tag {
+      color: #cbd5e1;
+    }
+
+    /* ==========================================
+       班級卡片：方案 E 三段置中微膠囊（經典單列 IP + 動態欄位自然延伸）
+       ========================================== */
+    #classroomView .seat-card { height: 238px; flex: 1 1 0; min-width: 260px; }
+    #classroomView .flip-card-front {
+      position: relative;
+      background: linear-gradient(180deg, #112033 0%, #0c1624 100%);
+      padding: 13px 13px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    #classroomView .flip-card-front.class-tone-active {
+      background: linear-gradient(180deg, #10252f 0%, #0b1722 100%);
+      border-color: rgba(52, 211, 153, 0.32);
+    }
+    #classroomView .flip-card-front.class-tone-homeroom {
+      background: linear-gradient(180deg, #1d2232 0%, #0d1522 100%);
+      border-color: rgba(251, 191, 36, 0.28);
+    }
+    #classroomView .seat-card:not(.is-empty):hover .flip-card-front {
+      border-color: rgba(56, 189, 248, 0.48);
+    }
+    #classroomView .seat-card:not(.is-empty):hover .flip-card-front.class-tone-active {
+      border-color: rgba(52, 211, 153, 0.62);
+    }
+    #classroomView .seat-card:not(.is-empty):hover .flip-card-front.class-tone-homeroom {
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    /* 柔和霓虹背光與頂部極細發光飾條 */
+    .class-e-glow {
+      position: absolute;
+      top: -46px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 185px;
+      height: 108px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22);
+      filter: blur(30px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .class-tone-active .class-e-glow { background: rgba(16, 185, 129, 0.26); }
+    .class-tone-homeroom .class-e-glow { background: rgba(251, 191, 36, 0.22); }
+
+    .class-e-topline {
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.85), transparent);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .class-tone-active .class-e-topline {
+      background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.9), transparent);
+    }
+    .class-tone-homeroom .class-e-topline {
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.85), transparent);
+    }
+
+    /* 頂部正中央：三段置中微膠囊 (位置代號 ｜ 分機號碼 ｜ 導師：姓名) */
+    .class-e-pill {
+      position: relative;
+      z-index: 2;
+      max-width: 100%;
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .class-e-note {
+      color: #fcd34d;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .class-e-ext {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: #bae6fd;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .class-e-sep {
+      width: 1px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+    .class-e-teacher {
+      border: none;
+      background: transparent;
+      color: #fde68a;
+      font-size: inherit;
+      font-weight: 700;
+      padding: 1px 4px;
+      margin-right: -4px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(251, 191, 36, 0.52);
+      text-underline-offset: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .class-e-teacher:hover {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fff;
+    }
+
+    /* 中央大字視覺核心 + 狀態微膠囊 */
+    .class-e-center {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin: auto 0;
+      padding: 2px 2px;
+    }
+    #classroomView .class-name {
+      font-size: 2.32rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 1.5px;
+      line-height: 1.05;
+      margin: 0;
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.12);
+    }
+    #classroomView .class-name.class-name-long {
+      font-size: 1.48rem;
+      letter-spacing: 0.6px;
+      line-height: 1.2;
+    }
+
+    .class-e-status {
+      margin-top: 12px;
+      padding: 5px 15px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      max-width: 96%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .class-e-status.status-idle {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.34);
+      color: #6ee7b7;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.12);
+    }
+    .class-e-status.status-inclass {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      color: #a7f3d0;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+    }
+    .class-e-status.status-homeroom {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fcd34d;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.14);
+    }
+    .class-e-status.subject-link {
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(110, 231, 183, 0.6);
+      text-underline-offset: 2px;
+    }
+    .class-e-status.subject-link:hover {
+      background: rgba(16, 185, 129, 0.38);
+      border-color: var(--accent-green-bright);
+      color: #fff;
+    }
+
+    /* 底部經典單列 IP + 動態欄位（如未來智慧電視 MAC）自然往下延伸 */
+    .class-e-footer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .class-e-footer-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      line-height: 1.3;
+    }
+    .class-e-meta-primary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .class-e-footer-extra {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.72rem;
+      line-height: 1.3;
+      padding-top: 2px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.06);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .class-e-meta-key {
+      color: #64748b;
+      font-family: "Inter", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .class-e-meta-val {
+      color: #e2e8f0;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .class-e-flip-tag {
+      color: #64748b;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.2s ease;
+    }
+    #classroomView .seat-card:not(.is-empty):hover .class-e-flip-tag {
+      color: #cbd5e1;
+    }
+
+    .class-e-empty-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #64748b;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .class-e-empty-sub {
+      font-size: 0.72rem;
+      color: #475569;
     }
 
     /* 辦公室卡片頂列（座位編號 + 狀態燈） */
@@ -1270,6 +1800,60 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* 自訂訊息彈窗（取代原生 alert，避免沙盒環境報錯） */
+    .app-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app-modal-backdrop.open { display: flex; }
+    .app-modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: #131c2e;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      color: var(--text-primary);
+    }
+    .app-modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+    .app-modal-body {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      white-space: pre-line;
+      margin-bottom: 16px;
+    }
+    .app-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .app-modal-btn {
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-radius: 10px;
+      padding: 7px 18px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .app-modal-btn:hover { background: var(--accent-blue); color: #082f49; }
+
     @media (max-width: 768px) {
       .main-wrapper { width: 97%; padding: 14px 12px; border-radius: 16px; }
       .brand-title { font-size: 1.08rem; }
@@ -1428,8 +2012,31 @@
 <!-- 輕量懸浮提示容器 -->
 <div id="toastContainer"></div>
 
+<!-- 自訂訊息彈窗（取代原生 alert） -->
+<div id="appModal" class="app-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target === this) closeModal()">
+  <div class="app-modal-box">
+    <div id="appModalTitle" class="app-modal-title">系統提示</div>
+    <div id="appModalBody" class="app-modal-body"></div>
+    <div class="app-modal-actions">
+      <button type="button" class="app-modal-btn" onclick="closeModal()">我知道了</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const LOCAL_STORAGE_KEY = 'CAMPUS_APP_CACHE_V3_FB';
+
+  // 備援 Firebase 設定（優先讀取外部 ./firebase-config.js；單檔預覽無設定檔時自動啟用）
+  const FALLBACK_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAcjZLuQ71c-9L70CDugUkOHszyHRyjnfs",
+    authDomain: "ispace-d5541.firebaseapp.com",
+    databaseURL: "https://ispace-d5541-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "ispace-d5541",
+    storageBucket: "ispace-d5541.firebasestorage.app",
+    messagingSenderId: "922496078112",
+    appId: "1:922496078112:web:74f19030e9611a68b00745"
+  };
+
   let allOfficeData = {}; let allRoomsData = {};
   let officeOrder = []; let classroomOrder = [];
   let currentOffice = ""; let currentFloor = "";
@@ -1466,8 +2073,75 @@
   let lastRefreshMinute = "";
 
   // ==========================================
-  // 輔助工具：Toast 提示、安全跳脫、複製姓名、翻牌復位
+  // 輔助工具：安全儲存、資料正規化、自訂彈窗、Toast、複製姓名、翻牌復位
   // ==========================================
+  function safeStorageGet(key) {
+    try {
+      return window.localStorage ? window.localStorage.getItem(key) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(key, val);
+    } catch (e) {
+      // 沙盒或無痕模式不支援 localStorage 時靜默略過
+    }
+  }
+
+  function safeCssEscape(str) {
+    const raw = String(str || '');
+    if (window.CSS && typeof window.CSS.escape === 'function') {
+      return window.CSS.escape(raw);
+    }
+    return raw.replace(/([!"#$%&'()*+,./:;<=>?@[\\\]^`{|}~])/g, '\\$1');
+  }
+
+  function toArray(val) {
+    if (Array.isArray(val)) return val.filter(item => item !== null && item !== undefined);
+    if (val && typeof val === 'object') {
+      return Object.values(val).filter(item => item !== null && item !== undefined);
+    }
+    return [];
+  }
+
+  function normalizeGroupMap(rawMap) {
+    const normalized = {};
+    if (!rawMap || typeof rawMap !== 'object') return normalized;
+    Object.keys(rawMap).forEach(groupName => {
+      const list = toArray(rawMap[groupName])
+        .filter(item => item && typeof item === 'object')
+        .map(item => ({
+          ...item,
+          id: item.id !== undefined && item.id !== null ? String(item.id) : '',
+          extraInfo: toArray(item.extraInfo).filter(e => e && e.label && e.value)
+        }))
+        .filter(item => item.id !== '');
+      normalized[groupName] = list;
+    });
+    return normalized;
+  }
+
+  function showModal(title, message) {
+    const modal = document.getElementById('appModal');
+    const titleEl = document.getElementById('appModalTitle');
+    const bodyEl = document.getElementById('appModalBody');
+    if (!modal || !titleEl || !bodyEl) {
+      showToast(message, 'warn');
+      return;
+    }
+    titleEl.textContent = title || '系統提示';
+    bodyEl.textContent = message || '';
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('appModal');
+    if (modal) modal.classList.remove('open');
+  }
+
   function showToast(message, type = 'info') {
     const container = document.getElementById('toastContainer');
     const toast = document.createElement('div');
@@ -1520,17 +2194,22 @@
       try {
         document.execCommand('copy');
         showToast(successMsg, 'success');
-      } catch (e) {
-        showToast('⚠️ 無法自動複製，請手動選取', 'warn');
+      } catch (err) {
+        showToast('⚠️ 複製失敗，請手動複製', 'warn');
+      } finally {
+        document.body.removeChild(ta);
       }
-      ta.remove();
     };
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(clean).then(() => {
-        showToast(successMsg, 'success');
-      }).catch(fallbackCopy);
-    } else {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(clean).then(() => {
+          showToast(successMsg, 'success');
+        }).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    } catch (e) {
       fallbackCopy();
     }
   }
@@ -1601,8 +2280,8 @@
       if (e.clientX > rect.left + target.clientWidth) return;
     }
 
-    // 忽略上方工具列、搜尋框、分頁標籤、視圖切換、標頭與提示
-    if (target.closest('.toolbar-card, .nav-pills, .view-switcher, .app-header, #toastContainer')) {
+    // 忽略上方工具列、搜尋框、分頁標籤、視圖切換、標頭、彈窗與提示
+    if (target.closest('.toolbar-card, .nav-pills, .view-switcher, .app-header, #toastContainer, #appModal')) {
       return;
     }
 
@@ -1635,6 +2314,11 @@
       const el = document.getElementById(inputId);
       if (el) { el.focus(); el.select(); }
     } else if (e.key === 'Escape') {
+      const modal = document.getElementById('appModal');
+      if (modal && modal.classList.contains('open')) {
+        closeModal();
+        return;
+      }
       const anyAcOpen = document.querySelector('.autocomplete-dropdown.open');
       if (anyAcOpen) {
         closeAllAutocompletes();
@@ -1654,392 +2338,60 @@
 
   // 點擊搜尋框以外區域時自動收合建議清單
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-box-wrap')) {
+    if (!e.target || !e.target.closest || !e.target.closest('.search-box-wrap')) {
       closeAllAutocompletes();
     }
   });
 
   // ==========================================
-  // 全校智慧姓名搜尋自動完成 (Autocomplete)
-  // 規則：輸入 1 字（姓氏）列出全校同姓老師；輸入前 2 字即時縮小猜測
+  // Firebase 初始化與資料載入（支援外部設定檔、備援設定與秒開快取）
   // ==========================================
-  function closeAllAutocompletes() {
-    const offEl = document.getElementById('officeAutocomplete');
-    const clsEl = document.getElementById('classAutocomplete');
-    const offBtn = document.getElementById('toggleAcOffice');
-    const clsBtn = document.getElementById('toggleAcClass');
-    if (offEl) offEl.classList.remove('open');
-    if (clsEl) clsEl.classList.remove('open');
-    if (offBtn) offBtn.classList.remove('open');
-    if (clsBtn) clsBtn.classList.remove('open');
-    officeAcIndex = -1;
-    classAcIndex = -1;
-  }
+  async function loadExternalFirebaseConfig() {
+    if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.databaseURL) return;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
 
-  function getAllTeachersFlat() {
-    const list = [];
-    getOrderedKeys(allOfficeData, officeOrder).forEach(off => {
-      (allOfficeData[off] || []).forEach(s => {
-        if (s.name && s.name.trim() !== '') {
-          list.push({
-            office: off,
-            id: s.id,
-            name: s.name.trim(),
-            dept: s.dept || '',
-            ext: s.ext || '',
-            homeroomClass: s.homeroomClass || '',
-            status: s.status || '在位'
-          });
-        }
-      });
-    });
-    return list;
-  }
-
-  function renderOfficeAutocomplete(query, forceShowAll = false) {
-    const box = document.getElementById('officeAutocomplete');
-    const toggleBtn = document.getElementById('toggleAcOffice');
-    if (!box) return;
-
-    const q = String(query || '').trim();
-    if (!q && !forceShowAll) {
-      box.classList.remove('open');
-      if (toggleBtn) toggleBtn.classList.remove('open');
-      officeAcItems = [];
-      officeAcIndex = -1;
-      return;
-    }
-
-    const allTeachers = getAllTeachersFlat();
-    let matched = [];
-
-    if (!q && forceShowAll) {
-      matched = allTeachers.sort((a, b) => a.name.localeCompare(b.name, 'zh-TW', { collation: 'stroke' }));
-    } else {
-      const kw = q.toLowerCase();
-      const prefixMatches = [];
-      const nameContainsMatches = [];
-      const otherMatches = [];
-
-      allTeachers.forEach(t => {
-        const nameLower = t.name.toLowerCase();
-        if (nameLower.startsWith(kw)) {
-          prefixMatches.push(t);
-        } else if (nameLower.includes(kw)) {
-          nameContainsMatches.push(t);
-        } else if (
-          (t.homeroomClass && String(t.homeroomClass).toLowerCase().includes(kw)) ||
-          (t.dept && t.dept.toLowerCase().includes(kw)) ||
-          (t.ext && String(t.ext).toLowerCase().includes(kw)) ||
-          (t.id && t.id.toLowerCase().includes(kw))
-        ) {
-          otherMatches.push(t);
-        }
-      });
-
-      const byStroke = (a, b) => a.name.localeCompare(b.name, 'zh-TW', { collation: 'stroke' });
-      prefixMatches.sort(byStroke);
-      nameContainsMatches.sort(byStroke);
-      otherMatches.sort(byStroke);
-
-      matched = [...prefixMatches, ...nameContainsMatches, ...otherMatches];
-    }
-
-    officeAcItems = matched;
-    officeAcIndex = matched.length > 0 && q ? 0 : -1;
-
-    if (matched.length === 0) {
-      box.innerHTML = `<div class="autocomplete-empty">找不到符合「${escapeHtml(q)}」的全校教師</div>`;
-    } else {
-      const headerText = q
-        ? `全校符合「${escapeHtml(q)}」共 ${matched.length} 位`
-        : `全校教師名單（共 ${matched.length} 位，依筆畫排序）`;
-
-      let html = `<div class="autocomplete-header"><span>${headerText}</span><span>↑↓ 選擇・Enter 定位</span></div>`;
-      matched.forEach((t, idx) => {
-        const dotCls = (t.status === '上課中' || t.status === '導師時間') ? 'status-red' : 'status-green';
-        const roleTag = t.homeroomClass
-          ? `<span class="autocomplete-tag">${escapeHtml(t.homeroomClass)} 導師</span>`
-          : (t.dept ? `<span class="autocomplete-tag">${highlightMatch(t.dept, q)}</span>` : '');
-        const extTag = t.ext ? `<span class="autocomplete-tag">📞 ${highlightMatch(t.ext, q)}</span>` : '';
-        const activeCls = idx === officeAcIndex ? 'active' : '';
-
-        html += `
-          <div class="autocomplete-item ${activeCls}" data-ac-idx="${idx}"
-               onmousedown="event.preventDefault()"
-               onclick="selectOfficeSuggestion(${idx})">
-            <div class="autocomplete-left">
-              <span class="status-dot-inline ${dotCls}" title="${escapeHtml(t.status)}"></span>
-              <span class="autocomplete-name">${highlightMatch(t.name, q)}</span>
-              ${roleTag}
-            </div>
-            <div class="autocomplete-right">
-              ${extTag}
-              <span class="autocomplete-tag tag-office">${escapeHtml(t.office)}</span>
-              <button type="button" class="autocomplete-copy-btn"
-                      onclick="copyName(event, '${escapeJsStr(t.name)}')"
-                      title="直接複製 ${escapeHtml(t.name)}">複製</button>
-            </div>
-          </div>`;
-      });
-      box.innerHTML = html;
-    }
-
-    box.classList.add('open');
-    if (toggleBtn) toggleBtn.classList.add('open');
-  }
-
-  function openOfficeAutocomplete() {
-    const q = document.getElementById('searchInputOffice').value.trim();
-    if (q) renderOfficeAutocomplete(q, false);
-  }
-
-  function toggleOfficeAutocomplete(event) {
-    if (event) event.stopPropagation();
-    const box = document.getElementById('officeAutocomplete');
-    if (box.classList.contains('open')) {
-      closeAllAutocompletes();
-    } else {
-      const input = document.getElementById('searchInputOffice');
-      input.focus();
-      renderOfficeAutocomplete(input.value.trim(), true);
+    try {
+      const res = await fetch('./firebase-config.js', { cache: 'no-store' });
+      if (!res.ok) return;
+      const code = await res.text();
+      // 避免預覽伺服器回傳 HTML 404 頁面時誤執行造成 SyntaxError
+      if (!code || code.trim().startsWith('<')) return;
+      const scriptEl = document.createElement('script');
+      scriptEl.textContent = code;
+      document.head.appendChild(scriptEl);
+    } catch (e) {
+      // 讀取不到外部設定檔時自動改用備援設定
     }
   }
 
-  function selectOfficeSuggestion(idx) {
-    const item = officeAcItems[idx];
-    if (!item) return;
-
-    const input = document.getElementById('searchInputOffice');
-    input.value = item.name;
-    closeAllAutocompletes();
-
-    if (officeQuickFilter !== 'all') {
-      officeQuickFilter = 'all';
-      updateQuickFilterChipUI('office');
-    }
-
-    liveFilterOffice(false, true);
-    if (currentOffice !== item.office) renderOffice(item.office);
-    clearFx();
-    setTimeout(() => {
-      const el = document.getElementById(`seat-office-${item.id}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-        el.classList.add('flash-active');
-      }
-    }, 90);
-  }
-
-  function getAllClassroomsFlat() {
-    const list = [];
-    getOrderedKeys(allRoomsData, classroomOrder).forEach(fl => {
-      (allRoomsData[fl] || []).forEach(r => {
-        if (r.className && r.className.trim() !== '') {
-          list.push({
-            floor: fl,
-            id: r.id,
-            className: r.className.trim(),
-            teacher: (r.teacher || '').trim(),
-            ext: r.ext || '',
-            note: r.note || ''
-          });
-        }
-      });
-    });
-    return list;
-  }
-
-  function renderClassAutocomplete(query, forceShowAll = false) {
-    const box = document.getElementById('classAutocomplete');
-    const toggleBtn = document.getElementById('toggleAcClass');
-    if (!box) return;
-
-    const q = String(query || '').trim();
-    if (!q && !forceShowAll) {
-      box.classList.remove('open');
-      if (toggleBtn) toggleBtn.classList.remove('open');
-      classAcItems = [];
-      classAcIndex = -1;
-      return;
-    }
-
-    const allRooms = getAllClassroomsFlat();
-    let matched = [];
-
-    if (!q && forceShowAll) {
-      matched = allRooms.sort((a, b) => a.className.localeCompare(b.className, 'zh-TW'));
-    } else {
-      const kw = q.toLowerCase();
-      const prefixMatches = [];
-      const containsMatches = [];
-
-      allRooms.forEach(r => {
-        const clsLower = r.className.toLowerCase();
-        const tLower = r.teacher.toLowerCase();
-        if (clsLower.startsWith(kw) || tLower.startsWith(kw)) {
-          prefixMatches.push(r);
-        } else if (
-          clsLower.includes(kw) ||
-          tLower.includes(kw) ||
-          (r.note && r.note.toLowerCase().includes(kw)) ||
-          (r.ext && String(r.ext).toLowerCase().includes(kw))
-        ) {
-          containsMatches.push(r);
-        }
-      });
-
-      const byClass = (a, b) => a.className.localeCompare(b.className, 'zh-TW');
-      prefixMatches.sort(byClass);
-      containsMatches.sort(byClass);
-      matched = [...prefixMatches, ...containsMatches];
-    }
-
-    classAcItems = matched;
-    classAcIndex = matched.length > 0 && q ? 0 : -1;
-
-    if (matched.length === 0) {
-      box.innerHTML = `<div class="autocomplete-empty">找不到符合「${escapeHtml(q)}」的班級或導師</div>`;
-    } else {
-      const headerText = q
-        ? `全校符合「${escapeHtml(q)}」共 ${matched.length} 間教室`
-        : `全校班級與空間名單（共 ${matched.length} 間）`;
-
-      let html = `<div class="autocomplete-header"><span>${headerText}</span><span>↑↓ 選擇・Enter 定位</span></div>`;
-      matched.forEach((r, idx) => {
-        const teacherTag = r.teacher
-          ? `<span class="autocomplete-tag">導師：${highlightMatch(r.teacher, q)}</span>`
-          : '';
-        const noteTag = r.note ? `<span class="autocomplete-tag">${highlightMatch(r.note, q)}</span>` : '';
-        const copyBtn = r.teacher
-          ? `<button type="button" class="autocomplete-copy-btn" onclick="copyName(event, '${escapeJsStr(r.teacher)}')" title="複製導師姓名">複製導師</button>`
-          : '';
-        const activeCls = idx === classAcIndex ? 'active' : '';
-
-        html += `
-          <div class="autocomplete-item ${activeCls}" data-ac-idx="${idx}"
-               onmousedown="event.preventDefault()"
-               onclick="selectClassSuggestion(${idx})">
-            <div class="autocomplete-left">
-              <span class="autocomplete-name">${highlightMatch(r.className, q)}</span>
-              ${teacherTag}
-              ${noteTag}
-            </div>
-            <div class="autocomplete-right">
-              <span class="autocomplete-tag tag-class">${escapeHtml(r.floor)}</span>
-              ${copyBtn}
-            </div>
-          </div>`;
-      });
-      box.innerHTML = html;
-    }
-
-    box.classList.add('open');
-    if (toggleBtn) toggleBtn.classList.add('open');
-  }
-
-  function openClassAutocomplete() {
-    const q = document.getElementById('searchInputClass').value.trim();
-    if (q) renderClassAutocomplete(q, false);
-  }
-
-  function toggleClassAutocomplete(event) {
-    if (event) event.stopPropagation();
-    const box = document.getElementById('classAutocomplete');
-    if (box.classList.contains('open')) {
-      closeAllAutocompletes();
-    } else {
-      const input = document.getElementById('searchInputClass');
-      input.focus();
-      renderClassAutocomplete(input.value.trim(), true);
-    }
-  }
-
-  function selectClassSuggestion(idx) {
-    const item = classAcItems[idx];
-    if (!item) return;
-
-    const input = document.getElementById('searchInputClass');
-    input.value = item.className;
-    closeAllAutocompletes();
-
-    if (classQuickFilter !== 'all') {
-      classQuickFilter = 'all';
-      updateQuickFilterChipUI('class');
-    }
-
-    liveFilterClass(false, true);
-    if (currentFloor !== item.floor) renderFloor(item.floor);
-    clearFx();
-    setTimeout(() => {
-      const el = document.getElementById(`seat-class-${item.id}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-        el.classList.add('flash-active');
-      }
-    }, 90);
-  }
-
-  function handleAutocompleteKeydown(event, type) {
-    const boxId = (type === 'office') ? 'officeAutocomplete' : 'classAutocomplete';
-    const box = document.getElementById(boxId);
-    const isOpen = box && box.classList.contains('open');
-    const items = (type === 'office') ? officeAcItems : classAcItems;
-
-    if (event.key === 'ArrowDown') {
-      if (!isOpen) {
-        if (type === 'office') renderOfficeAutocomplete(document.getElementById('searchInputOffice').value.trim(), true);
-        else renderClassAutocomplete(document.getElementById('searchInputClass').value.trim(), true);
-        return;
-      }
-      event.preventDefault();
-      if (items.length === 0) return;
-      if (type === 'office') officeAcIndex = (officeAcIndex + 1) % items.length;
-      else classAcIndex = (classAcIndex + 1) % items.length;
-      syncAutocompleteActiveRow(box, type === 'office' ? officeAcIndex : classAcIndex);
-    } else if (event.key === 'ArrowUp') {
-      if (!isOpen || items.length === 0) return;
-      event.preventDefault();
-      if (type === 'office') officeAcIndex = (officeAcIndex - 1 + items.length) % items.length;
-      else classAcIndex = (classAcIndex - 1 + items.length) % items.length;
-      syncAutocompleteActiveRow(box, type === 'office' ? officeAcIndex : classAcIndex);
-    } else if (event.key === 'Enter') {
-      event.preventDefault();
-      const curIdx = (type === 'office') ? officeAcIndex : classAcIndex;
-      if (isOpen && curIdx >= 0 && curIdx < items.length) {
-        if (type === 'office') selectOfficeSuggestion(curIdx);
-        else selectClassSuggestion(curIdx);
-      } else {
-        closeAllAutocompletes();
-        if (type === 'office') searchOffice();
-        else searchClass();
-      }
-    }
-  }
-
-  function syncAutocompleteActiveRow(box, activeIdx) {
-    const rows = box.querySelectorAll('.autocomplete-item');
-    rows.forEach((row, i) => {
-      const isAct = (i === activeIdx);
-      row.classList.toggle('active', isAct);
-      if (isAct) row.scrollIntoView({ block: 'nearest' });
-    });
-  }
-
-  // ==========================================
-  // Firebase 初始化與資料載入（支援秒開快取＋版本比對）
-  // ==========================================
   function initFirebase() {
-    if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.databaseURL || window.FIREBASE_CONFIG.databaseURL.includes('你的專案ID')) {
+    if (typeof firebase === 'undefined') {
+      document.getElementById('loadingText').innerHTML = '⚠️ 無法載入 Firebase SDK，請檢查網路連線後重新整理！';
+      document.getElementById('timeDisplay').innerText = 'Firebase SDK 載入失敗';
+      return false;
+    }
+
+    const cfg = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.databaseURL && !window.FIREBASE_CONFIG.databaseURL.includes('你的專案ID'))
+      ? window.FIREBASE_CONFIG
+      : FALLBACK_FIREBASE_CONFIG;
+
+    if (!cfg || !cfg.databaseURL) {
       document.getElementById('loadingText').innerHTML = '⚠️ 尚未設定 <code>firebase-config.js</code>，請先填入您的 Firebase 專案設定後重新整理！';
       document.getElementById('timeDisplay').innerText = '尚未連線至資料庫';
       return false;
     }
-    if (!firebase.apps.length) {
-      firebase.initializeApp(window.FIREBASE_CONFIG);
+
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(cfg);
+      }
+      db = firebase.database();
+      auth = firebase.auth();
+    } catch (err) {
+      console.error('Firebase 初始化失敗:', err);
+      document.getElementById('loadingText').innerHTML = `❌ Firebase 初始化失敗：${escapeHtml(err.message || err)}`;
+      return false;
     }
-    db = firebase.database();
-    auth = firebase.auth();
 
     auth.onAuthStateChanged(user => {
       const bar = document.getElementById('adminBar');
@@ -2055,9 +2407,9 @@
     return true;
   }
 
-  window.onload = function() {
+  window.onload = async function() {
     let cachedObj = null;
-    const cachedStr = localStorage.getItem(LOCAL_STORAGE_KEY);
+    const cachedStr = safeStorageGet(LOCAL_STORAGE_KEY);
     if (cachedStr) {
       try {
         cachedObj = JSON.parse(cachedStr);
@@ -2071,6 +2423,7 @@
 
     startAutoRefreshMonitor();
 
+    await loadExternalFirebaseConfig();
     if (!initFirebase()) return;
 
     db.ref('public_campus/updatedAt').once('value').then(tsSnap => {
@@ -2086,7 +2439,7 @@
         return db.ref('public_campus').once('value').then(dataSnap => {
           const freshData = dataSnap.val();
           if (!freshData) return;
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(freshData));
+          safeStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(freshData));
           if (!isInitialized) initApp(freshData);
           else {
             updateAppData(freshData);
@@ -2097,7 +2450,7 @@
     }).catch(err => {
       console.error("Firebase 讀取錯誤:", err);
       if (!isInitialized) {
-        document.getElementById('loadingText').innerHTML = `❌ 無法讀取 Firebase 資料庫：${err.message || err}`;
+        document.getElementById('loadingText').innerHTML = `❌ 無法讀取 Firebase 資料庫：${escapeHtml(err.message || err)}`;
       }
     });
   };
@@ -2122,6 +2475,10 @@
       showToast('⚠️ Firebase 尚未完成設定', 'warn');
       return;
     }
+    if (typeof XLSX === 'undefined') {
+      showToast('⚠️ Excel 匯出套件尚未載入，請稍後再試', 'warn');
+      return;
+    }
 
     const btnId = (type === 'teachers') ? 'btnExportTeachers' : 'btnExportClassrooms';
     const btn = document.getElementById(btnId);
@@ -2144,24 +2501,29 @@
       const snap = await db.ref(nodePath).once('value');
       const exportData = snap.val();
 
-      if (!exportData || !exportData.headers || !exportData.rows) {
+      const headers = toArray(exportData && exportData.headers);
+      const rows = toArray(exportData && exportData.rows).map(r => toArray(r));
+
+      if (!headers.length) {
         showToast('📭 找不到可匯出的資料，請確認試算表已完成同步', 'warn');
         return;
       }
 
-      const aoa = [exportData.headers, ...exportData.rows];
+      const aoa = [headers, ...rows];
       const ws = XLSX.utils.aoa_to_sheet(aoa);
 
       // 強制鎖定全部儲存格為純文字格式（避免 1-1 變日期或去掉開頭 0）
-      const range = XLSX.utils.decode_range(ws['!ref']);
-      for (let R = range.s.r; R <= range.e.r; R++) {
-        for (let C = range.s.c; C <= range.e.c; C++) {
-          const cellAddr = XLSX.utils.encode_cell({ r: R, c: C });
-          const cell = ws[cellAddr];
-          if (cell) {
-            cell.t = 's';
-            cell.v = (cell.v === null || cell.v === undefined) ? '' : String(cell.v);
-            cell.z = '@';
+      if (ws['!ref']) {
+        const range = XLSX.utils.decode_range(ws['!ref']);
+        for (let R = range.s.r; R <= range.e.r; R++) {
+          for (let C = range.s.c; C <= range.e.c; C++) {
+            const cellAddr = XLSX.utils.encode_cell({ r: R, c: C });
+            const cell = ws[cellAddr];
+            if (cell) {
+              cell.t = 's';
+              cell.v = (cell.v === null || cell.v === undefined) ? '' : String(cell.v);
+              cell.z = '@';
+            }
           }
         }
       }
@@ -2186,10 +2548,10 @@
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         // 使用者取消登入
       } else if (code === 'auth/unauthorized-domain') {
-        alert('⚠️ 此網域尚未加入 Firebase Authentication「已授權的網域 (Authorized domains)」，請先至 Firebase 控制台新增網域後再試。');
+        showModal('網域尚未授權', '此網域尚未加入 Firebase Authentication「已授權的網域 (Authorized domains)」，請先至 Firebase 控制台新增網域後再試。');
       } else if (code.includes('PERMISSION_DENIED') || msg.toLowerCase().includes('permission_denied') || msg.toLowerCase().includes('permission denied')) {
         const email = (auth.currentUser && auth.currentUser.email) ? auth.currentUser.email : '目前帳號';
-        alert(`⛔ 權限不足！\n\n帳號「${email}」不在管理員白名單中，無法匯出機密資料。\n系統將自動登出，您可重新點擊匯出並切換為授權的管理員 Google 帳號。`);
+        showModal('⛔ 權限不足', `帳號「${email}」不在管理員白名單中，無法匯出機密資料。\n\n系統將自動登出，您可重新點擊匯出並切換為授權的管理員 Google 帳號。`);
         auth.signOut();
       } else {
         showToast(`❌ 匯出失敗：${msg}`, 'error');
@@ -2398,10 +2760,10 @@
   function initApp(response) {
     isInitialized = true;
     document.getElementById('loading').style.display = 'none';
-    allOfficeData = response.office || {};
-    allRoomsData = response.classroom || {};
-    officeOrder = response.officeOrder || [];
-    classroomOrder = response.classroomOrder || [];
+    allOfficeData = normalizeGroupMap(response && response.office);
+    allRoomsData = normalizeGroupMap(response && response.classroom);
+    officeOrder = toArray(response && response.officeOrder);
+    classroomOrder = toArray(response && response.classroomOrder);
 
     applyDynamicStatus();
     buildTabs();
@@ -2416,10 +2778,10 @@
   }
 
   function updateAppData(response) {
-    allOfficeData = response.office || {};
-    allRoomsData = response.classroom || {};
-    officeOrder = response.officeOrder || [];
-    classroomOrder = response.classroomOrder || [];
+    allOfficeData = normalizeGroupMap(response && response.office);
+    allRoomsData = normalizeGroupMap(response && response.classroom);
+    officeOrder = toArray(response && response.officeOrder);
+    classroomOrder = toArray(response && response.classroomOrder);
     applyDynamicStatus();
     buildTabs();
 
@@ -2511,10 +2873,12 @@
 
   function setDayObj(event, type, mapName, id, targetDay) {
     if (event) event.stopPropagation();
-    let obj = (type === 'office') ? allOfficeData[mapName].find(s => s.id === id) : allRoomsData[mapName].find(r => r.id === id);
+    const list = (type === 'office') ? (allOfficeData[mapName] || []) : (allRoomsData[mapName] || []);
+    let obj = list.find(item => item.id === id);
     if (!obj) return;
 
     const backEl = document.getElementById(`back-${type}-${id}`);
+    if (!backEl) return;
     if (targetDay > 5) targetDay = 1;
     if (targetDay < 1) targetDay = 5;
     backEl.setAttribute('data-view-day', targetDay);
@@ -2728,7 +3092,7 @@
       }
       if (off === currentOffice) currentOfficeMatches = count;
 
-      const tabBtn = document.querySelector(`#officeTabs .nav-link[data-tab-name="${CSS.escape(off)}"]`);
+      const tabBtn = document.querySelector(`#officeTabs .nav-link[data-tab-name="${safeCssEscape(off)}"]`);
       if (tabBtn) {
         const badge = tabBtn.querySelector('.tab-match-badge');
         if (badge) {
@@ -2807,7 +3171,7 @@
       }
       if (fl === currentFloor) currentFloorMatches = count;
 
-      const tabBtn = document.querySelector(`#floorTabs .nav-link[data-tab-name="${CSS.escape(fl)}"]`);
+      const tabBtn = document.querySelector(`#floorTabs .nav-link[data-tab-name="${safeCssEscape(fl)}"]`);
       if (tabBtn) {
         const badge = tabBtn.querySelector('.tab-match-badge');
         if (badge) {
@@ -2829,6 +3193,349 @@
     hintEl.innerText = totalMatches > 0
       ? `🔍 全校共找到 ${totalMatches} 間符合 ${filterDesc} 的教室（本棟 ${currentFloorMatches} 間）`
       : `⚠️ 找不到符合 ${filterDesc} 的班級或教室資料`;
+  }
+
+  // ==========================================
+  // 全校智慧姓名自動完成選單（仿定期考領卷系統搜尋體驗）
+  // ==========================================
+  function closeAllAutocompletes() {
+    ['officeAutocomplete', 'classAutocomplete'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    });
+    ['toggleAcOffice', 'toggleAcClass'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.classList.remove('open');
+    });
+    officeAcIndex = -1;
+    classAcIndex = -1;
+  }
+
+  function getAllTeachersForAutocomplete() {
+    const list = [];
+    getOrderedKeys(allOfficeData, officeOrder).forEach(off => {
+      (allOfficeData[off] || []).forEach(s => {
+        if (!s.name || !s.name.trim()) return;
+        list.push({
+          office: off,
+          id: s.id,
+          name: s.name.trim(),
+          dept: s.dept ? s.dept.trim() : '',
+          ext: s.ext ? String(s.ext).trim() : '',
+          homeroomClass: s.homeroomClass ? String(s.homeroomClass).trim() : '',
+          status: s.status || '在位',
+          seat: s
+        });
+      });
+    });
+    list.sort((a, b) => a.name.localeCompare(b.name, 'zh-TW', { collation: 'stroke' }));
+    return list;
+  }
+
+  function renderOfficeAutocomplete(query, forceShowAll = false) {
+    const box = document.getElementById('officeAutocomplete');
+    const toggleBtn = document.getElementById('toggleAcOffice');
+    if (!box) return;
+
+    const q = String(query || '').trim();
+    if (!q && !forceShowAll) {
+      box.classList.remove('open');
+      if (toggleBtn) toggleBtn.classList.remove('open');
+      officeAcItems = [];
+      officeAcIndex = -1;
+      return;
+    }
+
+    const allTeachers = getAllTeachersForAutocomplete();
+    let matched = [];
+
+    if (!q) {
+      matched = allTeachers;
+    } else {
+      const kw = q.toLowerCase();
+      // 優先排序：1. 姓名開頭符合（姓氏或前兩字精準猜測） 2. 姓名包含 3. 分機/科別/導師班級/座位包含
+      const startsWithName = [];
+      const includesName = [];
+      const otherMatches = [];
+
+      allTeachers.forEach(item => {
+        const lowerName = item.name.toLowerCase();
+        if (lowerName.startsWith(kw)) {
+          startsWithName.push(item);
+        } else if (lowerName.includes(kw)) {
+          includesName.push(item);
+        } else if (isSeatMatch(item.seat, q)) {
+          otherMatches.push(item);
+        }
+      });
+
+      matched = [...startsWithName, ...includesName, ...otherMatches];
+    }
+
+    officeAcItems = matched;
+    officeAcIndex = matched.length > 0 ? 0 : -1;
+
+    if (matched.length === 0) {
+      box.innerHTML = `<div class="autocomplete-empty">找不到符合「${escapeHtml(q)}」的全校教師資料</div>`;
+    } else {
+      const headerText = q
+        ? `猜測名單（全校共 ${matched.length} 位符合「${escapeHtml(q)}」）`
+        : `全校教師名單（共 ${matched.length} 位・依姓氏筆畫排序）`;
+
+      let html = `<div class="autocomplete-header"><span>${headerText}</span><span>↑↓ 選擇 ・ Enter 定位</span></div>`;
+      matched.slice(0, 80).forEach((item, idx) => {
+        const dotCls = (item.status === '上課中' || item.status === '導師時間')
+          ? 'status-red'
+          : (item.status !== '在位' && item.status !== '' ? 'status-yellow' : 'status-green');
+        const roleTag = item.homeroomClass
+          ? `<span class="autocomplete-tag">${escapeHtml(item.homeroomClass)}導師</span>`
+          : (item.dept ? `<span class="autocomplete-tag">${escapeHtml(item.dept)}</span>` : '');
+        const extTag = item.ext ? `<span class="autocomplete-tag">📞 ${escapeHtml(item.ext)}</span>` : '';
+
+        html += `
+          <div class="autocomplete-item ${idx === officeAcIndex ? 'active' : ''}" data-ac-idx="${idx}" onmousedown="event.preventDefault(); selectOfficeAutocomplete(${idx})">
+            <div class="autocomplete-left">
+              <span class="status-dot-inline ${dotCls}"></span>
+              <span class="autocomplete-name">${highlightMatch(item.name, q)}</span>
+            </div>
+            <div class="autocomplete-right">
+              <span class="autocomplete-tag tag-office">${escapeHtml(item.office)}</span>
+              ${roleTag}
+              ${extTag}
+              <button type="button" class="autocomplete-copy-btn" onmousedown="event.preventDefault(); event.stopPropagation(); copyName(event, '${escapeJsStr(item.name)}')" title="直接複製姓名">複製</button>
+            </div>
+          </div>`;
+      });
+      box.innerHTML = html;
+    }
+
+    box.classList.add('open');
+    if (toggleBtn) toggleBtn.classList.add('open');
+  }
+
+  function openOfficeAutocomplete() {
+    const q = document.getElementById('searchInputOffice').value.trim();
+    if (q) renderOfficeAutocomplete(q, false);
+  }
+
+  function toggleOfficeAutocomplete(event) {
+    if (event) event.stopPropagation();
+    const box = document.getElementById('officeAutocomplete');
+    const toggleBtn = document.getElementById('toggleAcOffice');
+    if (!box) return;
+    if (box.classList.contains('open')) {
+      box.classList.remove('open');
+      if (toggleBtn) toggleBtn.classList.remove('open');
+    } else {
+      const q = document.getElementById('searchInputOffice').value.trim();
+      renderOfficeAutocomplete(q, true);
+      document.getElementById('searchInputOffice').focus();
+    }
+  }
+
+  function selectOfficeAutocomplete(idx) {
+    const item = officeAcItems[idx];
+    if (!item) return;
+    document.getElementById('searchInputOffice').value = item.name;
+    closeAllAutocompletes();
+    officeQuickFilter = 'all';
+    updateQuickFilterChipUI('office');
+    liveFilterOffice(false, true);
+    if (currentOffice !== item.office) renderOffice(item.office);
+    clearFx();
+    setTimeout(() => {
+      const el = document.getElementById(`seat-office-${item.id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        el.classList.add('flash-active');
+      }
+    }, 100);
+  }
+
+  function getAllClassroomsForAutocomplete() {
+    const list = [];
+    getOrderedKeys(allRoomsData, classroomOrder).forEach(fl => {
+      (allRoomsData[fl] || []).forEach(r => {
+        if (!r.className || !r.className.trim()) return;
+        list.push({
+          floor: fl,
+          id: r.id,
+          className: r.className.trim(),
+          teacher: r.teacher ? r.teacher.trim() : '',
+          ext: r.ext ? String(r.ext).trim() : '',
+          note: r.note ? r.note.trim() : '',
+          room: r
+        });
+      });
+    });
+    list.sort((a, b) => a.className.localeCompare(b.className, 'zh-TW'));
+    return list;
+  }
+
+  function renderClassAutocomplete(query, forceShowAll = false) {
+    const box = document.getElementById('classAutocomplete');
+    const toggleBtn = document.getElementById('toggleAcClass');
+    if (!box) return;
+
+    const q = String(query || '').trim();
+    if (!q && !forceShowAll) {
+      box.classList.remove('open');
+      if (toggleBtn) toggleBtn.classList.remove('open');
+      classAcItems = [];
+      classAcIndex = -1;
+      return;
+    }
+
+    const allRooms = getAllClassroomsForAutocomplete();
+    let matched = [];
+
+    if (!q) {
+      matched = allRooms;
+    } else {
+      const kw = q.toLowerCase();
+      const startsMatch = [];
+      const includesMatch = [];
+      const otherMatch = [];
+
+      allRooms.forEach(item => {
+        const lowerCls = item.className.toLowerCase();
+        const lowerTeacher = item.teacher.toLowerCase();
+        if (lowerCls.startsWith(kw) || lowerTeacher.startsWith(kw)) {
+          startsMatch.push(item);
+        } else if (lowerCls.includes(kw) || lowerTeacher.includes(kw)) {
+          includesMatch.push(item);
+        } else if (isRoomMatch(item.room, q)) {
+          otherMatch.push(item);
+        }
+      });
+
+      matched = [...startsMatch, ...includesMatch, ...otherMatch];
+    }
+
+    classAcItems = matched;
+    classAcIndex = matched.length > 0 ? 0 : -1;
+
+    if (matched.length === 0) {
+      box.innerHTML = `<div class="autocomplete-empty">找不到符合「${escapeHtml(q)}」的班級或導師資料</div>`;
+    } else {
+      const headerText = q
+        ? `猜測名單（全校共 ${matched.length} 間符合「${escapeHtml(q)}」）`
+        : `全校班級與教室名單（共 ${matched.length} 間）`;
+
+      let html = `<div class="autocomplete-header"><span>${headerText}</span><span>↑↓ 選擇 ・ Enter 定位</span></div>`;
+      matched.slice(0, 80).forEach((item, idx) => {
+        const teacherTag = item.teacher
+          ? `<span class="autocomplete-tag">導師：${highlightMatch(item.teacher, q)}</span>`
+          : '';
+        const noteTag = item.note ? `<span class="autocomplete-tag">${escapeHtml(item.note)}</span>` : '';
+        const extTag = item.ext ? `<span class="autocomplete-tag">📞 ${escapeHtml(item.ext)}</span>` : '';
+
+        html += `
+          <div class="autocomplete-item ${idx === classAcIndex ? 'active' : ''}" data-ac-idx="${idx}" onmousedown="event.preventDefault(); selectClassAutocomplete(${idx})">
+            <div class="autocomplete-left">
+              <span class="autocomplete-name">${highlightMatch(item.className, q)}</span>
+            </div>
+            <div class="autocomplete-right">
+              <span class="autocomplete-tag tag-class">${escapeHtml(item.floor)}</span>
+              ${noteTag}
+              ${teacherTag}
+              ${extTag}
+            </div>
+          </div>`;
+      });
+      box.innerHTML = html;
+    }
+
+    box.classList.add('open');
+    if (toggleBtn) toggleBtn.classList.add('open');
+  }
+
+  function openClassAutocomplete() {
+    const q = document.getElementById('searchInputClass').value.trim();
+    if (q) renderClassAutocomplete(q, false);
+  }
+
+  function toggleClassAutocomplete(event) {
+    if (event) event.stopPropagation();
+    const box = document.getElementById('classAutocomplete');
+    const toggleBtn = document.getElementById('toggleAcClass');
+    if (!box) return;
+    if (box.classList.contains('open')) {
+      box.classList.remove('open');
+      if (toggleBtn) toggleBtn.classList.remove('open');
+    } else {
+      const q = document.getElementById('searchInputClass').value.trim();
+      renderClassAutocomplete(q, true);
+      document.getElementById('searchInputClass').focus();
+    }
+  }
+
+  function selectClassAutocomplete(idx) {
+    const item = classAcItems[idx];
+    if (!item) return;
+    document.getElementById('searchInputClass').value = item.className;
+    closeAllAutocompletes();
+    classQuickFilter = 'all';
+    updateQuickFilterChipUI('class');
+    liveFilterClass(false, true);
+    if (currentFloor !== item.floor) renderFloor(item.floor);
+    clearFx();
+    setTimeout(() => {
+      const el = document.getElementById(`seat-class-${item.id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        el.classList.add('flash-active');
+      }
+    }, 100);
+  }
+
+  function handleAutocompleteKeydown(event, view) {
+    const isOffice = (view === 'office');
+    const box = document.getElementById(isOffice ? 'officeAutocomplete' : 'classAutocomplete');
+    const items = isOffice ? officeAcItems : classAcItems;
+    const isOpen = box && box.classList.contains('open') && items.length > 0;
+
+    if (event.key === 'ArrowDown' && isOpen) {
+      event.preventDefault();
+      const maxIdx = Math.min(items.length, 80) - 1;
+      if (isOffice) {
+        officeAcIndex = (officeAcIndex < maxIdx) ? officeAcIndex + 1 : 0;
+        highlightAutocompleteRow(box, officeAcIndex);
+      } else {
+        classAcIndex = (classAcIndex < maxIdx) ? classAcIndex + 1 : 0;
+        highlightAutocompleteRow(box, classAcIndex);
+      }
+    } else if (event.key === 'ArrowUp' && isOpen) {
+      event.preventDefault();
+      const maxIdx = Math.min(items.length, 80) - 1;
+      if (isOffice) {
+        officeAcIndex = (officeAcIndex > 0) ? officeAcIndex - 1 : maxIdx;
+        highlightAutocompleteRow(box, officeAcIndex);
+      } else {
+        classAcIndex = (classAcIndex > 0) ? classAcIndex - 1 : maxIdx;
+        highlightAutocompleteRow(box, classAcIndex);
+      }
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      if (isOpen) {
+        if (isOffice && officeAcIndex >= 0) selectOfficeAutocomplete(officeAcIndex);
+        else if (!isOffice && classAcIndex >= 0) selectClassAutocomplete(classAcIndex);
+        else (isOffice ? searchOffice() : searchClass());
+      } else {
+        isOffice ? searchOffice() : searchClass();
+      }
+    } else if (event.key === 'Escape' && isOpen) {
+      event.preventDefault();
+      closeAllAutocompletes();
+    }
+  }
+
+  function highlightAutocompleteRow(box, activeIdx) {
+    const rows = box.querySelectorAll('.autocomplete-item');
+    rows.forEach((row, i) => {
+      row.classList.toggle('active', i === activeIdx);
+      if (i === activeIdx) row.scrollIntoView({ block: 'nearest' });
+    });
   }
 
   // ==========================================
@@ -2865,68 +3572,124 @@
     const seats = allOfficeData[officeName]; if (!seats) return;
 
     const cols = {};
-    seats.forEach(s => { let c = parseInt(s.id.split('-')[0], 10); if (!cols[c]) cols[c] = []; cols[c].push(s); });
+    seats.forEach(s => {
+      const parts = String(s.id || '').split('-');
+      const parsedCol = parseInt(parts[0], 10);
+      const c = isNaN(parsedCol) ? 0 : parsedCol;
+      if (!cols[c]) cols[c] = [];
+      cols[c].push(s);
+    });
 
     Object.keys(cols).map(Number).sort((a,b)=>a-b).forEach(c => {
-      cols[c].sort((a,b) => parseInt(a.id.split('-')[1], 10) - parseInt(b.id.split('-')[1], 10));
+      cols[c].sort((a,b) => {
+        const ra = parseInt(String(a.id || '').split('-')[1], 10) || 0;
+        const rb = parseInt(String(b.id || '').split('-')[1], 10) || 0;
+        return ra - rb;
+      });
       const colDiv = document.createElement('div');
       colDiv.className = 'col d-flex flex-column gap-2';
-      colDiv.style.minWidth = '155px';
+      colDiv.style.minWidth = '215px';
       let html = '';
 
       cols[c].forEach(s => {
-        let ept = !s.name || !s.name.trim();
-        let statusTone = 'card-status-green';
-        let st='', loc='', ext='', dep='', dot='status-green', dynExtHtml='';
-        let dName = ept ? '空位' : s.name;
+        const ept = !s.name || !s.name.trim();
+        const dName = ept ? '空位' : s.name.trim();
+        const extText = (s.ext && String(s.ext).trim()) ? String(s.ext).trim() : '';
+        const deptText = (s.dept && String(s.dept).trim()) ? String(s.dept).trim() : '';
+        const hrClass = (s.homeroomClass && String(s.homeroomClass).trim()) ? String(s.homeroomClass).trim() : '';
+
+        let fc = 'flip-card-front empty-seat';
+        let frontInnerHtml = '';
 
         if (!ept) {
-          if (s.ext) {
-            ext = `<div class="ext-pill">📞 ${s.ext}</div>`;
+          const statusVal = String(s.status || '在位').trim() || '在位';
+          const isInClass = (statusVal === '上課中');
+          const isHomeroomTime = (statusVal === '導師時間');
+          const isOtherWarn = !isInClass && !isHomeroomTime && statusVal !== '在位';
+
+          const toneCls = isInClass
+            ? 'office-tone-busy'
+            : ((isHomeroomTime || isOtherWarn) ? 'office-tone-warn' : 'office-tone-present');
+          const stCls = isInClass
+            ? 'st-busy'
+            : ((isHomeroomTime || isOtherWarn) ? 'st-warn' : 'st-present');
+          fc = `flip-card-front ${toneCls}`;
+
+          // 1. 頂部正中央三段微膠囊：座號 ｜ 📞 分機 ｜ ● 狀態（缺分機自動收合為二段）
+          const pillParts = [
+            `<span class="office-o1-id">${escapeHtml(s.id)}</span>`
+          ];
+          if (extText) {
+            pillParts.push(
+              `<span class="office-o1-ext"><span class="phone-emoji" aria-hidden="true">📞</span>${escapeHtml(extText)}</span>`
+            );
           }
-          if (s.dept) dep = `<div class="dept-label">${s.dept}</div>`;
+          pillParts.push(
+            `<span class="office-o1-status ${stCls}"><span class="office-o1-dot"></span>${escapeHtml(statusVal)}</span>`
+          );
+          const topPillHtml = `<div class="office-o1-pill">${pillParts.join('<span class="office-o1-sep"></span>')}</div>`;
 
-          if (s.status === '上課中' || s.status === '導師時間') {
-            dot = 'status-red';
-            statusTone = 'card-status-red';
-            st = `<span class="status-small red-text">(${s.status})</span>`;
-            let q = (s.classLocation.match(/^[a-zA-Z0-9]+/) || [])[0] || s.classLocation;
-            loc = `<div class="location-label red-link" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(q)}')" title="跳轉至 ${q} 班教室">👉 ${s.classLocation}</div>`;
-          } else if (s.status !== '在位' && s.status !== '') {
-            dot = 'status-yellow';
-            statusTone = 'card-status-yellow';
-            st = `<span class="status-small yellow-text">(${s.status})</span>`;
+          // 2. 中央核心區（方案 O1-B）：大字姓名置上、科別／導師置下、上課去向跳轉
+          const nameBtnHtml = `<button type="button" class="office-o1-name" onclick="copyName(event, '${escapeJsStr(dName)}')" title="點擊快速複製姓名">${escapeHtml(dName)}</button>`;
+          let roleHtml = '';
+          if (hrClass) {
+            roleHtml = `<button type="button" class="office-o1-homeroom-btn" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(hrClass)}')" title="跳轉至 ${escapeHtml(hrClass)} 班教室">${escapeHtml(hrClass)} 導師 ↗</button>`;
+          } else if (deptText) {
+            roleHtml = `<div class="office-o1-role">${escapeHtml(deptText)}</div>`;
           }
 
-          if (s.extraInfo && s.extraInfo.length > 0) {
-            s.extraInfo.forEach(info => {
-              dynExtHtml += `<div class="dynamic-extra-label">${info.label}：<span>${info.value}</span></div>`;
-            });
+          let locHtml = '';
+          if ((isInClass || isHomeroomTime) && s.classLocation) {
+            const locText = String(s.classLocation).trim();
+            const q = (locText.match(/^[a-zA-Z0-9]+/) || [])[0] || locText;
+            const locCls = isInClass ? 'loc-busy' : 'loc-warn';
+            locHtml = `<button type="button" class="office-o1-loc-btn ${locCls}" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(q)}')" title="跳轉至 ${escapeHtml(q)} 班教室">👉 ${escapeHtml(locText)} ↗</button>`;
           }
-        }
 
-        let fc = ept ? 'flip-card-front empty-seat' : `flip-card-front ${statusTone}`;
-        let bk = ept ? '' : buildCardBackHtml('office', officeName, s.id, s.fullSchedule, globalCurrentDay);
+          // 3. 底部列：動態擴充欄位自動由下延伸 + 課表 ↻
+          const extraList = Array.isArray(s.extraInfo) ? s.extraInfo : [];
+          let primaryMetaHtml = `<span class="office-o1-hint">點擊姓名可複製</span>`;
+          let extraRowsHtml = '';
 
-        let nameSection = '';
-        if (!ept && s.homeroomClass) {
-          nameSection = `
-            <div class="name-wrapper">
-              <span class="homeroom-jump-part" style="font-size:1.08rem;" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(s.homeroomClass)}')" title="跳轉至 ${s.homeroomClass} 班">${s.homeroomClass}</span>
-              <div class="name-label copyable-name" onclick="copyName(event, '${escapeJsStr(dName)}')" title="點擊複製姓名">${dName}</div>
-              <span class="homeroom-jump-part" style="font-size:1.02rem;" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(s.homeroomClass)}')" title="跳轉至 ${s.homeroomClass} 班">導師</span>
-              ${st}
+          if (extraList.length > 0) {
+            primaryMetaHtml = `<span class="office-o1-meta-primary" title="${escapeHtml(extraList[0].label)}：${escapeHtml(extraList[0].value)}"><span class="class-e-meta-key">${escapeHtml(extraList[0].label)}</span><span class="class-e-meta-val">${escapeHtml(extraList[0].value)}</span></span>`;
+            for (let idx = 1; idx < extraList.length; idx++) {
+              const info = extraList[idx];
+              extraRowsHtml += `<div class="office-o1-footer-extra" title="${escapeHtml(info.label)}：${escapeHtml(info.value)}"><span class="class-e-meta-key">${escapeHtml(info.label)}</span><span class="class-e-meta-val">${escapeHtml(info.value)}</span></div>`;
+            }
+          }
+
+          const footerHtml = `
+            <div class="office-o1-footer">
+              <div class="office-o1-footer-row">
+                ${primaryMetaHtml}
+                <span class="office-o1-flip-tag">課表 ↻</span>
+              </div>
+              ${extraRowsHtml}
             </div>`;
-        } else if (!ept) {
-          nameSection = `<div class="name-wrapper">${dep}<div class="name-label copyable-name" onclick="copyName(event, '${escapeJsStr(dName)}')" title="點擊複製姓名">${dName}</div>${st}</div>`;
+
+          frontInnerHtml = `
+            <div class="office-o1-glow"></div>
+            <div class="office-o1-topline"></div>
+            ${topPillHtml}
+            <div class="office-o1-center">
+              ${nameBtnHtml}
+              ${roleHtml}
+              ${locHtml}
+            </div>
+            ${footerHtml}`;
         } else {
-          nameSection = `<div class="name-wrapper">${dep}<div class="name-label">${dName}</div>${st}</div>`;
+          frontInnerHtml = `
+            <div class="class-e-empty-pill">${escapeHtml(s.id)}</div>
+            <div class="office-o1-center">
+              <div class="name-label" style="font-size:1.35rem; color:#475569;">空位</div>
+            </div>
+            <div class="class-e-empty-sub">未配置座位</div>`;
         }
 
-        const topRow = `<div class="seat-top-row"><span class="seat-id-badge">${s.id}</span>${!ept ? `<span class="status-dot-inline ${dot}" title="${s.status || '在位'}"></span>` : ''}</div>`;
-        const hintFooter = ept ? '' : `<div class="flip-hint-footer">點擊翻看課表 ↻</div>`;
+        const bk = ept ? '' : buildCardBackHtml('office', officeName, s.id, s.fullSchedule, globalCurrentDay);
 
-        html += `<div class="seat-card ${ept ? 'is-empty' : ''}" id="seat-office-${s.id}" ${!ept ? `onclick="toggleCardFlip(this)"` : ''}><div class="flip-card-inner"><div class="${fc}">${topRow}${nameSection}${loc}${ext}${dynExtHtml}${hintFooter}</div><div class="flip-card-back" id="back-office-${s.id}" data-view-day="${globalCurrentDay}">${bk}</div></div></div>`;
+        html += `<div class="seat-card ${ept ? 'is-empty' : ''}" id="seat-office-${s.id}" ${!ept ? `onclick="toggleCardFlip(this)"` : ''}><div class="flip-card-inner"><div class="${fc}">${frontInnerHtml}</div><div class="flip-card-back" id="back-office-${s.id}" data-view-day="${globalCurrentDay}">${bk}</div></div></div>`;
       });
       colDiv.innerHTML = html; map.appendChild(colDiv);
     });
@@ -3006,10 +3769,20 @@
     const rooms = allRoomsData[floorName]; if (!rooms) return;
 
     const fls = {};
-    rooms.forEach(r => { let f = parseInt(r.id.split('-')[0], 10); if (!fls[f]) fls[f] = []; fls[f].push(r); });
+    rooms.forEach(r => {
+      const parts = String(r.id || '').split('-');
+      const parsedFl = parseInt(parts[0], 10);
+      const f = isNaN(parsedFl) ? 0 : parsedFl;
+      if (!fls[f]) fls[f] = [];
+      fls[f].push(r);
+    });
 
     Object.keys(fls).map(Number).sort((a,b)=>b-a).forEach(fNum => {
-      fls[fNum].sort((a,b) => parseInt(a.id.split('-')[1], 10) - parseInt(b.id.split('-')[1], 10));
+      fls[fNum].sort((a,b) => {
+        const ra = parseInt(String(a.id || '').split('-')[1], 10) || 0;
+        const rb = parseInt(String(b.id || '').split('-')[1], 10) || 0;
+        return ra - rb;
+      });
 
       const fw = document.createElement('div');
       fw.className = 'floor-row-wrap';
@@ -3019,53 +3792,105 @@
 
       let html = '';
       fls[fNum].forEach(r => {
-        let ept = !r.className || !r.className.trim();
-        let fc = ept ? 'flip-card-front empty-room' : 'flip-card-front';
-        let dC = ept ? '空教室' : r.className;
-        let topRowHtml = '', inf = '', dynExtHtml = '';
-
-        const noteHtml = (r.note && r.note.trim()) ? `<div class="note-top-label">${r.note}</div>` : '';
+        const ept = !r.className || !r.className.trim();
+        const dC = ept ? '空教室' : r.className.trim();
         const nameCls = dC.length > 4 ? 'class-name class-name-long' : 'class-name';
+        const noteText = (r.note && r.note.trim()) ? r.note.trim() : '';
+        const extText = (r.ext && String(r.ext).trim()) ? String(r.ext).trim() : '';
+        const teacherText = (r.teacher && r.teacher.trim()) ? r.teacher.trim() : '';
+
+        let fc = 'flip-card-front empty-room';
+        let frontInnerHtml = '';
 
         if (!ept) {
-          let extHtml = r.ext ? `<div class="ext-pill">📞 ${r.ext}</div>` : '';
-          topRowHtml = `
-            <div class="class-top-row">
-              <div class="class-top-left">${noteHtml}</div>
-              <div class="class-top-center"><div class="${nameCls}">${dC}</div></div>
-              <div class="class-top-right">${extHtml}</div>
+          const subj = String(r.currentSubject || '').trim();
+          const isHomeroom = (subj === '導師時間');
+          const isFree = !subj || subj === '空堂 / 無課' || subj === '空堂 / 自修' || subj === '下課時間';
+          const isInClass = !isFree && !isHomeroom;
+
+          const toneCls = isInClass ? 'class-tone-active' : (isHomeroom ? 'class-tone-homeroom' : 'class-tone-idle');
+          fc = `flip-card-front ${toneCls}`;
+
+          // 1. 頂部三段置中微膠囊：位置代號 ｜ 📞 分機號碼 ｜ 導師：姓名（缺項自動收合）
+          const pillSegments = [];
+          if (noteText) {
+            pillSegments.push(`<span class="class-e-note">${escapeHtml(noteText)}</span>`);
+          }
+          if (extText) {
+            pillSegments.push(
+              `<span class="class-e-ext"><span class="phone-emoji" aria-hidden="true">📞</span>${escapeHtml(extText)}</span>`
+            );
+          }
+          if (teacherText) {
+            pillSegments.push(
+              `<button type="button" class="class-e-teacher" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(teacherText)}')" title="跳轉至 ${escapeHtml(teacherText)} 老師座位">導師：${escapeHtml(teacherText)}</button>`
+            );
+          }
+          const topPillHtml = pillSegments.length > 0
+            ? `<div class="class-e-pill">${pillSegments.join('<span class="class-e-sep"></span>')}</div>`
+            : `<div style="height:28px;flex-shrink:0;"></div>`;
+
+          // 2. 中央大字班級名稱 + 即時課程狀態微膠囊
+          let statusHtml = '';
+          if (subj && subj.includes('(')) {
+            const m = subj.match(/\((.*?)\)/);
+            if (m && m[1]) {
+              statusHtml = `<div class="class-e-status status-inclass subject-link" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(m[1])}')" title="查看 ${escapeHtml(m[1])} 老師座位">● 👉 ${escapeHtml(subj)}</div>`;
+            } else {
+              statusHtml = `<div class="class-e-status status-inclass">● ${escapeHtml(subj)}</div>`;
+            }
+          } else if (isHomeroom) {
+            statusHtml = `<div class="class-e-status status-homeroom">● ${escapeHtml(subj)}</div>`;
+          } else if (isInClass) {
+            statusHtml = `<div class="class-e-status status-inclass">● ${escapeHtml(subj)}</div>`;
+          } else {
+            statusHtml = `<div class="class-e-status status-idle">● ${escapeHtml(subj || '下課時間')}</div>`;
+          }
+
+          // 3. 底部經典單列 IP + 動態擴充欄位（如智慧電視 MAC 等）自然往下延伸
+          const extraList = Array.isArray(r.extraInfo) ? r.extraInfo : [];
+          let primaryMetaHtml = '<span class="class-e-meta-primary"></span>';
+          let extraRowsHtml = '';
+
+          if (extraList.length > 0) {
+            primaryMetaHtml = `<span class="class-e-meta-primary" title="${escapeHtml(extraList[0].label)}：${escapeHtml(extraList[0].value)}"><span class="class-e-meta-key">${escapeHtml(extraList[0].label)}</span><span class="class-e-meta-val">${escapeHtml(extraList[0].value)}</span></span>`;
+            for (let idx = 1; idx < extraList.length; idx++) {
+              const info = extraList[idx];
+              extraRowsHtml += `<div class="class-e-footer-extra" title="${escapeHtml(info.label)}：${escapeHtml(info.value)}"><span class="class-e-meta-key">${escapeHtml(info.label)}</span><span class="class-e-meta-val">${escapeHtml(info.value)}</span></div>`;
+            }
+          }
+
+          const footerHtml = `
+            <div class="class-e-footer">
+              <div class="class-e-footer-row">
+                ${primaryMetaHtml}
+                <span class="class-e-flip-tag">課表 ↻</span>
+              </div>
+              ${extraRowsHtml}
             </div>`;
 
-          let th = r.teacher
-            ? `<div class="cross-link" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(r.teacher)}')" title="跳轉至 ${escapeHtml(r.teacher)} 老師座位">導師：${r.teacher}</div>`
-            : `<div style="color:#64748b;font-size:0.88rem;margin-top:2px;">無導師資料</div>`;
-
-          let sb = `<div class="current-subject">${r.currentSubject}</div>`;
-          if (r.currentSubject && r.currentSubject.includes('(')) {
-            let m = r.currentSubject.match(/\((.*?)\)/);
-            if (m && m[1]) sb = `<div class="current-subject subject-link" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(m[1])}')" title="查看 ${m[1]} 老師位置">👉 ${r.currentSubject}</div>`;
-          }
-
-          if (r.extraInfo && r.extraInfo.length > 0) {
-            r.extraInfo.forEach(info => {
-              dynExtHtml += `<div class="dynamic-extra-label">${info.label}：<span>${info.value}</span></div>`;
-            });
-          }
-
-          inf = `${th}${sb}${dynExtHtml}`;
+          frontInnerHtml = `
+            <div class="class-e-glow"></div>
+            <div class="class-e-topline"></div>
+            ${topPillHtml}
+            <div class="class-e-center">
+              <div class="${nameCls}">${escapeHtml(dC)}</div>
+              ${statusHtml}
+            </div>
+            ${footerHtml}`;
         } else {
-          topRowHtml = `
-            <div class="class-top-row">
-              <div class="class-top-left">${noteHtml}</div>
-              <div class="class-top-center"><div class="${nameCls}">${dC}</div></div>
-              <div class="class-top-right"></div>
-            </div>`;
+          const emptyPill = noteText ? `<div class="class-e-empty-pill">${escapeHtml(noteText)}</div>` : `<div style="height:26px;"></div>`;
+          frontInnerHtml = `
+            ${emptyPill}
+            <div class="class-e-center">
+              <div class="class-name" style="font-size:1.55rem;">空教室</div>
+            </div>
+            <div class="class-e-empty-sub">目前未排班級</div>`;
         }
 
-        let bk = ept ? '' : buildCardBackHtml('class', floorName, r.id, r.fullSchedule, globalCurrentDay);
-        const hintFooter = ept ? '' : `<div class="flip-hint-footer">點擊翻看課表 ↻</div>`;
+        const bk = ept ? '' : buildCardBackHtml('class', floorName, r.id, r.fullSchedule, globalCurrentDay);
 
-        html += `<div class="seat-card ${ept ? 'is-empty' : ''}" id="seat-class-${r.id}" ${!ept ? `onclick="toggleCardFlip(this)"` : ''}><div class="flip-card-inner"><div class="${fc}">${topRowHtml}${inf}${hintFooter}</div><div class="flip-card-back" id="back-class-${r.id}" data-view-day="${globalCurrentDay}">${bk}</div></div></div>`;
+        html += `<div class="seat-card ${ept ? 'is-empty' : ''}" id="seat-class-${r.id}" ${!ept ? `onclick="toggleCardFlip(this)"` : ''}><div class="flip-card-inner"><div class="${fc}">${frontInnerHtml}</div><div class="flip-card-back" id="back-class-${r.id}" data-view-day="${globalCurrentDay}">${bk}</div></div></div>`;
       });
 
       row.innerHTML = html;
