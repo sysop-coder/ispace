@@ -842,32 +842,6 @@
       text-decoration: underline;
     }
 
-    .teacher-link-group {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 3px;
-      flex-shrink: 0;
-    }
-    .teacher-link-group .cross-link { margin-top: 0; }
-    .inline-copy-btn {
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      color: #cbd5e1;
-      border-radius: 6px;
-      padding: 1px 6px;
-      font-size: 0.78rem;
-      line-height: 1.4;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .inline-copy-btn:hover {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #fff;
-    }
-
     .class-name { font-size: 1.58rem; font-weight: 900; color: #fff; letter-spacing: 1.5px; margin-top: 2px; flex-shrink: 0; }
     .dept-label { font-size: 0.92rem; color: #94a3b8; font-weight: 600; }
     .status-small { font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
@@ -1199,8 +1173,16 @@
       50% { box-shadow: 0 0 26px 8px rgba(56, 189, 248, 0.8); border-color: #38bdf8 !important; transform: scale(1.03); }
       100% { box-shadow: 0 0 0 transparent; transform: scale(1); }
     }
-    #officeView .seat-card.flash-active .flip-card-front { animation: flash-red 0.28s ease-in-out 5; border: 2px solid #fb7185 !important; }
-    #classroomView .seat-card.flash-active .flip-card-front { animation: flash-blue 0.28s ease-in-out 5; border: 2px solid #38bdf8 !important; }
+    #officeView .seat-card.flash-active .flip-card-front {
+      animation: flash-red 0.28s ease-in-out 5;
+      border: 2px solid #fb7185 !important;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.42) !important;
+    }
+    #classroomView .seat-card.flash-active .flip-card-front {
+      animation: flash-blue 0.28s ease-in-out 5;
+      border: 2px solid #38bdf8 !important;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.48) !important;
+    }
 
     /* 骨架屏載入樣式 */
     #loading { padding: 28px 10px 18px; }
@@ -1439,10 +1421,12 @@
   let classAcItems = [];
   let classAcIndex = -1;
 
-  // 觸控滑動座標與防誤觸旗標紀錄
+  // 觸控滑動與拖曳防誤觸座標紀錄
   let touchStartX = 0;
   let touchStartY = 0;
   let isTouchDragging = false;
+  let pointerDownX = 0;
+  let pointerDownY = 0;
 
   const bellSchedule = [
     { period: 1, start: "08:20", end: "09:05" }, { period: 2, start: "09:15", end: "10:00" },
@@ -1557,6 +1541,70 @@
     document.querySelectorAll('.seat-card.flipped').forEach(el => el.classList.remove('flipped'));
     updateUnflipButtons();
   }
+
+  // 檢查目前視圖是否處於「搜尋／定位鎖定卡片」狀態
+  function hasActiveLocatedState(view) {
+    if (view === 'office') {
+      const q = document.getElementById('searchInputOffice').value.trim();
+      const sel = document.getElementById('teacherSelect').value;
+      const hasFlash = Boolean(document.querySelector('#officeMap .seat-card.flash-active'));
+      return Boolean(q || sel || hasFlash);
+    } else {
+      const q = document.getElementById('searchInputClass').value.trim();
+      const sel = document.getElementById('classSelect').value;
+      const hasFlash = Boolean(document.querySelector('#classroomMap .seat-card.flash-active'));
+      return Boolean(q || sel || hasFlash);
+    }
+  }
+
+  // 紀錄按下座標，避免拖曳或捲動誤判為點擊
+  document.addEventListener('pointerdown', (e) => {
+    pointerDownX = e.clientX;
+    pointerDownY = e.clientY;
+  }, true);
+
+  // 點選非鎖定卡片位置（空白處或淡化卡片）時，自動重置定位卡片
+  document.addEventListener('click', (e) => {
+    if (!isInitialized) return;
+    if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) > 8) return;
+
+    const target = e.target;
+    if (!target || !target.closest) return;
+
+    // 忽略點擊在水平／垂直原生捲軸上
+    if (target.clientWidth > 0 && target.scrollWidth > target.clientWidth) {
+      const rect = target.getBoundingClientRect();
+      if (e.clientY > rect.top + target.clientHeight) return;
+    }
+    if (target.clientHeight > 0 && target.scrollHeight > target.clientHeight) {
+      const rect = target.getBoundingClientRect();
+      if (e.clientX > rect.left + target.clientWidth) return;
+    }
+
+    // 忽略上方工具列、搜尋框、分頁標籤、視圖切換、標頭與提示
+    if (target.closest('.toolbar-card, .nav-pills, .view-switcher, .app-header, #toastContainer')) {
+      return;
+    }
+
+    if (!hasActiveLocatedState(currentActiveView)) return;
+
+    // 若點擊在鎖定（符合篩選或定位高亮）的卡片內，保留鎖定以利翻牌或點擊連結
+    if (target.closest('.seat-card.filter-matched, .seat-card.flash-active')) {
+      return;
+    }
+
+    // 點擊非鎖定卡片時攔截事件，避免重置同時誤觸翻牌或連結
+    if (target.closest('.seat-card')) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+
+    if (currentActiveView === 'office') {
+      clearSearchOffice();
+    } else {
+      clearSearchClass();
+    }
+  }, true);
 
   // 全域快捷鍵：/ 快速聚焦搜尋，Esc 優先收合建議選單，再清除篩選或翻回卡片
   document.addEventListener('keydown', (e) => {
@@ -2647,13 +2695,17 @@
 
     let totalMatches = 0;
     let firstMatchedOffice = '';
+    let firstMatchedCount = 0;
     let currentOfficeMatches = 0;
 
     getOrderedKeys(allOfficeData, officeOrder).forEach(off => {
       const arr = allOfficeData[off] || [];
       const count = arr.filter(s => isSeatMatch(s, q)).length;
       totalMatches += count;
-      if (count > 0 && !firstMatchedOffice) firstMatchedOffice = off;
+      if (count > 0 && !firstMatchedOffice) {
+        firstMatchedOffice = off;
+        firstMatchedCount = count;
+      }
       if (off === currentOffice) currentOfficeMatches = count;
 
       const tabBtn = document.querySelector(`#officeTabs .nav-link[data-tab-name="${CSS.escape(off)}"]`);
@@ -2667,6 +2719,7 @@
     });
 
     if (allowAutoSwitch && q && currentOfficeMatches === 0 && firstMatchedOffice && firstMatchedOffice !== currentOffice) {
+      currentOfficeMatches = firstMatchedCount;
       renderOffice(firstMatchedOffice);
     } else {
       applyOfficeCardFilterVisuals();
@@ -2721,13 +2774,17 @@
 
     let totalMatches = 0;
     let firstMatchedFloor = '';
+    let firstMatchedCount = 0;
     let currentFloorMatches = 0;
 
     getOrderedKeys(allRoomsData, classroomOrder).forEach(fl => {
       const arr = allRoomsData[fl] || [];
       const count = arr.filter(r => isRoomMatch(r, q)).length;
       totalMatches += count;
-      if (count > 0 && !firstMatchedFloor) firstMatchedFloor = fl;
+      if (count > 0 && !firstMatchedFloor) {
+        firstMatchedFloor = fl;
+        firstMatchedCount = count;
+      }
       if (fl === currentFloor) currentFloorMatches = count;
 
       const tabBtn = document.querySelector(`#floorTabs .nav-link[data-tab-name="${CSS.escape(fl)}"]`);
@@ -2741,6 +2798,7 @@
     });
 
     if (allowAutoSwitch && q && currentFloorMatches === 0 && firstMatchedFloor && firstMatchedFloor !== currentFloor) {
+      currentFloorMatches = firstMatchedCount;
       renderFloor(firstMatchedFloor);
     } else {
       applyClassCardFilterVisuals();
@@ -2770,6 +2828,7 @@
     officeQuickFilter = 'all';
     updateQuickFilterChipUI('office');
     liveFilterOffice(false, true);
+    document.getElementById('teacherSelect').value = id;
     setTimeout(() => {
       let el = document.getElementById(`seat-office-${id}`);
       if (el) { el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}); el.classList.add('flash-active'); }
@@ -2910,6 +2969,7 @@
     classQuickFilter = 'all';
     updateQuickFilterChipUI('class');
     liveFilterClass(false, true);
+    document.getElementById('classSelect').value = id;
     setTimeout(() => {
       let el = document.getElementById(`seat-class-${id}`);
       if (el) { el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}); el.classList.add('flash-active'); }
@@ -2947,7 +3007,7 @@
         if (!ept) {
           nt = (r.note && r.note.trim()) ? `<div class="note-top-label">${r.note}</div>` : `<div style="min-height:26px;width:100%;margin-bottom:2px;flex-shrink:0;"></div>`;
           let th = r.teacher
-            ? `<div class="teacher-link-group"><div class="cross-link" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(r.teacher)}')">👉 導師：${r.teacher}</div><button type="button" class="inline-copy-btn" onclick="copyName(event, '${escapeJsStr(r.teacher)}')" title="點擊複製導師姓名">📋</button></div>`
+            ? `<div class="cross-link" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(r.teacher)}')" title="跳轉至 ${escapeHtml(r.teacher)} 老師座位">導師：${r.teacher}</div>`
             : `<div style="color:#64748b;font-size:0.88rem;margin-top:4px;">無導師資料</div>`;
 
           let sb = `<div class="current-subject">${r.currentSubject}</div>`;
