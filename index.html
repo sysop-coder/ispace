@@ -1694,7 +1694,6 @@
         <button class="filter-chip active" data-filter="all" onclick="setOfficeQuickFilter('all')">全部 <span class="chip-count" id="cntOffAll">0</span></button>
         <button class="filter-chip" data-filter="present" onclick="setOfficeQuickFilter('present')">🟢 目前在位 <span class="chip-count" id="cntOffPresent">0</span></button>
         <button class="filter-chip" data-filter="busy" onclick="setOfficeQuickFilter('busy')">🔴 上課 / 導師時間 <span class="chip-count" id="cntOffBusy">0</span></button>
-        <button class="filter-chip" data-filter="homeroom" onclick="setOfficeQuickFilter('homeroom')">⭐ 本室導師 <span class="chip-count" id="cntOffHomeroom">0</span></button>
       </div>
 
       <!-- 班級快速篩選晶片 -->
@@ -2782,7 +2781,6 @@
     if (!hasPerson) return false;
     if (officeQuickFilter === 'present') return s.status === '在位';
     if (officeQuickFilter === 'busy') return s.status === '上課中' || s.status === '導師時間';
-    if (officeQuickFilter === 'homeroom') return Boolean(s.homeroomClass);
     return true;
   }
 
@@ -2831,12 +2829,10 @@
     const occupied = seats.filter(s => s.name && s.name.trim() !== '');
     const present = occupied.filter(s => s.status === '在位').length;
     const busy = occupied.filter(s => s.status === '上課中' || s.status === '導師時間').length;
-    const homeroom = occupied.filter(s => Boolean(s.homeroomClass)).length;
 
     document.getElementById('cntOffAll').innerText = seats.length;
     document.getElementById('cntOffPresent').innerText = present;
     document.getElementById('cntOffBusy').innerText = busy;
-    document.getElementById('cntOffHomeroom').innerText = homeroom;
   }
 
   function updateClassStats(floorName) {
@@ -2922,7 +2918,7 @@
       applyOfficeCardFilterVisuals();
     }
 
-    const filterLabelMap = { all: '', present: '「目前在位」', busy: '「上課 / 導師時間」', homeroom: '「導師」' };
+    const filterLabelMap = { all: '', present: '「目前在位」', busy: '「上課 / 導師時間」' };
     const filterDesc = [filterLabelMap[officeQuickFilter], q ? `「${q}」` : ''].filter(Boolean).join(' ＋ ');
     hintEl.innerText = totalMatches > 0
       ? `🔍 全校共找到 ${totalMatches} 筆符合 ${filterDesc} 的座位（本室 ${currentOfficeMatches} 筆）`
