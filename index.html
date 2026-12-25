@@ -684,6 +684,7 @@
        3D 翻轉座位與班級卡片
        ========================================== */
     .seat-card {
+      position: relative;
       background: transparent;
       perspective: 1100px;
       cursor: pointer;
@@ -692,6 +693,7 @@
       box-shadow: none !important;
       transition: opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease;
     }
+    .seat-card.flipped { z-index: 5; }
     .seat-card:not(.is-empty):hover { transform: translateY(-2px); }
     .seat-card.flipped:hover { transform: none; }
     .seat-card.filter-dimmed { opacity: 0.14; filter: grayscale(90%); transform: scale(0.96); }
@@ -715,8 +717,10 @@
 
     .flip-card-front, .flip-card-back {
       position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
+      -webkit-backface-visibility: hidden;
       backface-visibility: hidden;
       border-radius: 13px;
       border: 1px solid var(--border-subtle);
@@ -724,10 +728,13 @@
     }
 
     .flip-card-front {
+      transform: rotateY(0deg);
       overflow-y: auto;
       overflow-x: hidden;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
+    .seat-card.flipped .flip-card-front { pointer-events: none; }
+    .seat-card:not(.flipped) .flip-card-back { pointer-events: none; }
     .flip-card-front::-webkit-scrollbar { display: none; }
     .seat-card:not(.is-empty):hover .flip-card-front {
       border-color: rgba(255, 255, 255, 0.22);
@@ -741,7 +748,6 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      position: relative;
       overflow: hidden;
       border-color: rgba(255, 255, 255, 0.16);
     }
@@ -751,7 +757,6 @@
        ========================================== */
     #officeView .seat-card { height: 214px; width: 100%; }
     #officeView .flip-card-front {
-      position: relative;
       background: linear-gradient(180deg, #132233 0%, #0c1522 100%);
       padding: 12px 12px 10px;
       display: flex;
@@ -1009,27 +1014,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       min-width: 0;
-    }
-    .office-o1-meta-primary {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 4px;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .office-o1-footer-extra {
-      width: 100%;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.68rem;
-      line-height: 1.3;
-      padding-top: 2px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.07);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      user-select: none;
     }
     .office-o1-flip-tag {
       color: #64748b;
@@ -1037,18 +1022,77 @@
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
+      user-select: none;
       transition: color 0.2s ease;
     }
     #officeView .seat-card:not(.is-empty):hover .office-o1-flip-tag {
       color: #cbd5e1;
     }
 
+    .office-o1-meta-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 0.7rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .office-o1-footer-extra {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 3px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.07);
+      font-size: 0.68rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* 空位 / 空教室與自動完成狀態小圓點 */
+    #officeView .flip-card-front.empty-seat,
+    #classroomView .flip-card-front.empty-room {
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px dashed rgba(100, 116, 139, 0.45);
+      box-shadow: none;
+      cursor: default;
+    }
+    .class-e-empty-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .class-e-empty-sub {
+      font-size: 0.7rem;
+      color: #475569;
+      user-select: none;
+    }
+
+    .status-dot-inline {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .status-green { background-color: #34d399; box-shadow: 0 0 6px rgba(52, 211, 153, 0.7); }
+    .status-red { background-color: #fb7185; box-shadow: 0 0 6px rgba(251, 113, 133, 0.75); }
+    .status-yellow { background-color: #fbbf24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.7); }
+
     /* ==========================================
        班級卡片：方案 E 三段置中微膠囊（經典單列 IP + 動態欄位自然延伸）
        ========================================== */
     #classroomView .seat-card { height: 238px; flex: 1 1 0; min-width: 260px; }
     #classroomView .flip-card-front {
-      position: relative;
       background: linear-gradient(180deg, #112033 0%, #0c1624 100%);
       padding: 13px 13px 10px;
       display: flex;
@@ -1060,11 +1104,11 @@
     }
     #classroomView .flip-card-front.class-tone-active {
       background: linear-gradient(180deg, #10252f 0%, #0b1722 100%);
-      border-color: rgba(52, 211, 153, 0.32);
+      border-color: rgba(52, 211, 153, 0.34);
     }
     #classroomView .flip-card-front.class-tone-homeroom {
       background: linear-gradient(180deg, #1d2232 0%, #0d1522 100%);
-      border-color: rgba(251, 191, 36, 0.28);
+      border-color: rgba(251, 191, 36, 0.32);
     }
     #classroomView .seat-card:not(.is-empty):hover .flip-card-front {
       border-color: rgba(56, 189, 248, 0.48);
@@ -1073,10 +1117,10 @@
       border-color: rgba(52, 211, 153, 0.62);
     }
     #classroomView .seat-card:not(.is-empty):hover .flip-card-front.class-tone-homeroom {
-      border-color: rgba(251, 191, 36, 0.55);
+      border-color: rgba(251, 191, 36, 0.58);
     }
 
-    /* 柔和霓虹背光與頂部極細發光飾條 */
+    /* 班級方案 E 柔和霓虹背光與頂部極細發光飾條 */
     .class-e-glow {
       position: absolute;
       top: -46px;
@@ -1086,32 +1130,32 @@
       height: 108px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.22);
-      filter: blur(30px);
+      filter: blur(28px);
       pointer-events: none;
       z-index: 0;
     }
-    .class-tone-active .class-e-glow { background: rgba(16, 185, 129, 0.26); }
+    .class-tone-active .class-e-glow { background: rgba(52, 211, 153, 0.25); }
     .class-tone-homeroom .class-e-glow { background: rgba(251, 191, 36, 0.22); }
 
     .class-e-topline {
       position: absolute;
       top: 0;
-      left: 24px;
-      right: 24px;
+      left: 22px;
+      right: 22px;
       height: 2px;
       border-radius: 999px;
-      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.85), transparent);
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.82), transparent);
       pointer-events: none;
       z-index: 1;
     }
     .class-tone-active .class-e-topline {
-      background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.9), transparent);
+      background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.88), transparent);
     }
     .class-tone-homeroom .class-e-topline {
-      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.85), transparent);
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.86), transparent);
     }
 
-    /* 頂部正中央：三段置中微膠囊 (位置代號 ｜ 分機號碼 ｜ 導師：姓名) */
+    /* 班級頂部正中央三段微膠囊：位置代號 ｜ 📞 分機 ｜ 導師：姓名 */
     .class-e-pill {
       position: relative;
       z-index: 2;
@@ -1123,7 +1167,7 @@
       gap: 6px;
       padding: 2px 10px;
       border-radius: 999px;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.15);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
       font-size: 0.72rem;
@@ -1147,7 +1191,7 @@
     }
     .class-e-sep {
       width: 1px;
-      height: 12px;
+      height: 11px;
       background: rgba(255, 255, 255, 0.16);
       flex-shrink: 0;
     }
@@ -1157,17 +1201,16 @@
       color: #fde68a;
       font-size: inherit;
       font-weight: 700;
-      padding: 1px 4px;
+      padding: 2px 5px;
       margin-right: -4px;
       border-radius: 999px;
       cursor: pointer;
       text-decoration: underline;
-      text-decoration-color: rgba(251, 191, 36, 0.52);
+      text-decoration-color: rgba(251, 191, 36, 0.5);
       text-underline-offset: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-width: 0;
       transition: background 0.16s ease, color 0.16s ease;
     }
     .class-e-teacher:hover {
@@ -1175,7 +1218,7 @@
       color: #fff;
     }
 
-    /* 中央大字視覺核心 + 狀態微膠囊 */
+    /* 班級中央大字與即時狀態膠囊 */
     .class-e-center {
       position: relative;
       z-index: 2;
@@ -1186,68 +1229,68 @@
       justify-content: center;
       text-align: center;
       margin: auto 0;
-      padding: 2px 2px;
+      padding: 0 2px;
     }
-    #classroomView .class-name {
-      font-size: 2.32rem;
+    .class-name {
+      font-size: 2.35rem;
       font-weight: 900;
       color: #fff;
-      letter-spacing: 1.5px;
       line-height: 1.05;
-      margin: 0;
-      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.12);
+      letter-spacing: 1.5px;
+      text-shadow: 0 2px 12px rgba(255, 255, 255, 0.12);
     }
-    #classroomView .class-name.class-name-long {
+    .class-name-long {
       font-size: 1.48rem;
-      letter-spacing: 0.6px;
       line-height: 1.2;
+      letter-spacing: 0.5px;
+    }
+    .empty-room .class-name {
+      color: #475569;
+      text-shadow: none;
     }
 
     .class-e-status {
-      margin-top: 12px;
-      padding: 5px 15px;
+      margin-top: 10px;
+      padding: 4px 14px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.3px;
       max-width: 96%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      flex-shrink: 0;
-      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
     .class-e-status.status-idle {
       background: rgba(16, 185, 129, 0.14);
       border: 1px solid rgba(52, 211, 153, 0.34);
       color: #6ee7b7;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.12);
     }
     .class-e-status.status-inclass {
       background: rgba(16, 185, 129, 0.22);
       border: 1px solid rgba(52, 211, 153, 0.48);
       color: #a7f3d0;
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
     }
     .class-e-status.status-homeroom {
       background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.38);
+      border: 1px solid rgba(251, 191, 36, 0.4);
       color: #fcd34d;
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.14);
     }
-    .class-e-status.subject-link {
+    .subject-link {
       cursor: pointer;
       text-decoration: underline;
-      text-decoration-color: rgba(110, 231, 183, 0.6);
+      text-decoration-color: rgba(110, 231, 183, 0.65);
       text-underline-offset: 2px;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     }
-    .class-e-status.subject-link:hover {
-      background: rgba(16, 185, 129, 0.38);
-      border-color: var(--accent-green-bright);
-      color: #fff;
+    .subject-link:hover {
+      background: rgba(16, 185, 129, 0.38) !important;
+      border-color: #34d399 !important;
+      color: #fff !important;
     }
 
-    /* 底部經典單列 IP + 動態欄位（如未來智慧電視 MAC）自然往下延伸 */
+    /* 班級底部單列 IP + 動態擴充欄位自然往下延伸 */
     .class-e-footer {
       position: relative;
       z-index: 2;
@@ -1265,29 +1308,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       line-height: 1.3;
     }
     .class-e-meta-primary {
       display: inline-flex;
-      align-items: baseline;
+      align-items: center;
       gap: 5px;
       min-width: 0;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-    .class-e-footer-extra {
-      width: 100%;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.72rem;
-      line-height: 1.3;
-      padding-top: 2px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.06);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     .class-e-meta-key {
@@ -1299,9 +1328,9 @@
     .class-e-meta-val {
       color: #e2e8f0;
       font-weight: 600;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      white-space: nowrap;
     }
     .class-e-flip-tag {
       color: #64748b;
@@ -1309,229 +1338,25 @@
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
+      user-select: none;
       transition: color 0.2s ease;
     }
     #classroomView .seat-card:not(.is-empty):hover .class-e-flip-tag {
       color: #cbd5e1;
     }
-
-    .class-e-empty-pill {
-      display: inline-flex;
-      align-items: center;
-      height: 26px;
-      padding: 0 12px;
-      border-radius: 999px;
-      background: rgba(2, 6, 23, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #64748b;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-    .class-e-empty-sub {
-      font-size: 0.72rem;
-      color: #475569;
-    }
-
-    /* 辦公室卡片頂列（座位編號 + 狀態燈） */
-    .seat-top-row {
+    .class-e-footer-extra {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 2px;
-      flex-shrink: 0;
-    }
-
-    .seat-id-badge {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 7px;
-      letter-spacing: 0.4px;
-    }
-
-    .status-dot-inline {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .status-green { background-color: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.8); }
-    .status-red { background-color: #f43f5e; box-shadow: 0 0 8px rgba(244, 63, 94, 0.85); }
-    .status-yellow { background-color: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.8); }
-
-    /* 卡片文字排版 */
-    .name-wrapper {
-      display: flex;
-      align-items: baseline;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 5px;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-    .name-label { font-size: 1.32rem; font-weight: 800; color: #fff; letter-spacing: 0.6px; margin: 0; }
-    .copyable-name {
-      cursor: pointer;
-      padding: 1px 6px;
-      border-radius: 7px;
-      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
-    }
-    .copyable-name:hover {
-      background: rgba(56, 189, 248, 0.22);
-      color: #7dd3fc;
-    }
-    .copyable-name:active { transform: scale(0.96); }
-
-    .homeroom-jump-part {
-      color: #fbbf24;
-      font-weight: 800;
-      cursor: pointer;
-      padding: 1px 4px;
-      border-radius: 5px;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-    .homeroom-jump-part:hover {
-      background: rgba(251, 191, 36, 0.2);
-      color: #fff;
-      text-decoration: underline;
-    }
-
-    .class-name { font-size: 1.9rem; font-weight: 900; color: #fff; letter-spacing: 1px; line-height: 1.08; margin: 0; flex-shrink: 0; white-space: nowrap; }
-    .class-name.class-name-long { font-size: 1.28rem; letter-spacing: 0.5px; }
-    .dept-label { font-size: 0.92rem; color: #94a3b8; font-weight: 600; }
-    .status-small { font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
-    .red-text { color: var(--accent-red); }
-    .yellow-text { color: var(--accent-amber); }
-
-    .current-subject {
-      font-size: 1.02rem;
-      color: var(--accent-green-bright);
-      font-weight: 700;
-      margin-top: 8px;
-      padding: 5px 15px;
-      background: rgba(16, 185, 129, 0.14);
-      border-radius: 9px;
-      border: 1px solid rgba(16, 185, 129, 0.34);
-      flex-shrink: 0;
-      max-width: 96%;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .subject-link { cursor: pointer; text-decoration: underline; transition: 0.2s; }
-    .subject-link:hover {
-      color: #fff !important;
-      background: rgba(16, 185, 129, 0.38) !important;
-      border-color: var(--accent-green-bright) !important;
-    }
-
-    .location-label {
-      font-size: 0.94rem;
-      font-weight: 700;
-      margin-top: 2px;
-      padding: 2px 9px;
-      border-radius: 8px;
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.32);
-      flex-shrink: 0;
-    }
-    .red-link { color: #fda4af; text-decoration: none; cursor: pointer; display: inline-block; transition: 0.2s; }
-    .red-link:hover { background: rgba(244, 63, 94, 0.32); color: #fff; text-decoration: underline; }
-
-    /* 分機顯示膠囊（純顯示，不觸發複製） */
-    .ext-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-top: 3px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .class-top-right .ext-pill {
-      margin-top: 0;
-      padding: 3px 9px;
-      font-size: 0.84rem;
-    }
-
-    .note-top-label {
-      background: linear-gradient(135deg, #fde047, #fbbf24);
-      color: #1e1b04;
-      font-size: 0.84rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 0;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 2px 8px rgba(251, 191, 36, 0.25);
-      flex-shrink: 0;
-      min-height: 26px;
-    }
-
-    .dynamic-extra-label {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin-top: 6px;
-      flex-shrink: 0;
-      width: 100%;
-      text-align: center;
-      word-break: break-word;
-      line-height: 1.3;
-    }
-    .dynamic-extra-label span { color: #f8fafc; font-weight: 700; }
-
-    .cross-link {
-      color: var(--accent-amber);
-      text-decoration: underline;
-      cursor: pointer;
-      font-size: 0.96rem;
-      font-weight: 700;
-      margin-top: 1px;
-      flex-shrink: 0;
-      transition: 0.15s;
-    }
-    .cross-link:hover { color: #fff; }
-
-    .empty-seat, .empty-room {
-      background: rgba(15, 23, 42, 0.36) !important;
-      border: 1px dashed rgba(148, 163, 184, 0.22) !important;
-      box-shadow: none !important;
-      cursor: default;
-    }
-    .empty-seat .name-label, .empty-room .class-name {
-      color: #475569;
-      font-weight: 700;
-    }
-
-    .flip-hint-footer {
-      margin-top: auto;
+      gap: 8px;
       padding-top: 3px;
-      font-size: 0.72rem;
-      color: rgba(148, 163, 184, 0.45);
-      transition: color 0.2s ease;
-      flex-shrink: 0;
-      user-select: none;
+      border-top: 1px dashed rgba(255, 255, 255, 0.07);
+      font-size: 0.7rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
-    .seat-card:not(.is-empty):hover .flip-hint-footer { color: rgba(226, 232, 240, 0.85); }
 
-    /* 班級樓層列與黏性樓層標示 */
+    /* 樓層橫排與黏性樓層徽章 */
     .floor-row-wrap {
       display: flex;
       align-items: center;
@@ -1545,10 +1370,11 @@
       min-width: 56px;
       height: 56px;
       border-radius: 14px;
-      background: rgba(12, 25, 42, 0.92);
+      background: rgba(12, 25, 42, 0.94);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(56, 189, 248, 0.38);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
       display: flex;
       align-items: center;
       justify-content: center;
