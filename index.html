@@ -1687,6 +1687,610 @@
       .btn-export { width: 100%; justify-content: center; }
       .search-input { padding-right: 132px; }
     }
+
+    /* ==========================================
+       管理後台：登入鈕、管理控制列、巡檢機密列、編輯模式與彈窗
+       ========================================== */
+    .btn-admin-login {
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-admin-login:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    /* 管理員專屬工具橫幅（巡檢／編輯模式） */
+    #adminPanelBar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 10px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(14, 165, 233, 0.1));
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      transition: all 0.25s ease;
+    }
+    body.edit-mode #adminPanelBar {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(234, 88, 12, 0.16));
+      border-color: rgba(251, 191, 36, 0.65);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.18);
+    }
+
+    .admin-panel-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #a7f3d0;
+    }
+    body.edit-mode .admin-panel-status {
+      color: #fde68a;
+    }
+    .admin-mode-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.24);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    body.edit-mode .admin-mode-badge {
+      background: var(--accent-amber);
+      color: #1e1b04;
+      border-color: #fde68a;
+    }
+
+    .admin-panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-admin-tool {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-admin-tool:hover {
+      background: rgba(51, 65, 85, 0.92);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .btn-admin-tool.btn-toggle-edit {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+    .btn-admin-tool.btn-toggle-edit:hover,
+    body.edit-mode .btn-admin-tool.btn-toggle-edit {
+      background: var(--accent-amber);
+      border-color: #fde68a;
+      color: #1e1b04;
+    }
+
+    /* 巡檢模式：班級卡片正面機密 IP / MAC 專屬精簡列 */
+    .admin-secret-footer {
+      width: 100%;
+      margin-top: 3px;
+      padding: 4px 6px 2px;
+      border-radius: 7px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.67rem;
+      line-height: 1.28;
+    }
+    .admin-secret-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+    .admin-secret-key {
+      color: #38bdf8;
+      font-family: "Inter", "Noto Sans TC", sans-serif;
+      font-weight: 800;
+      font-size: 0.65rem;
+      flex-shrink: 0;
+    }
+    .admin-secret-val {
+      color: #e2e8f0;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: copy;
+    }
+    .admin-secret-val:hover {
+      color: #7dd3fc;
+      text-decoration: underline;
+    }
+    body.admin-logged-in #classroomView .seat-card {
+      height: 266px;
+    }
+
+    /* 編輯模式：卡片編輯視覺提示與新增卡片按鈕 */
+    body.edit-mode .seat-card {
+      cursor: pointer !important;
+    }
+    body.edit-mode .seat-card .flip-card-front {
+      border: 1.5px dashed rgba(251, 191, 36, 0.55) !important;
+      cursor: pointer !important;
+    }
+    body.edit-mode .seat-card:hover .flip-card-front {
+      border: 2px solid var(--accent-amber) !important;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.35) !important;
+    }
+    .edit-card-badge {
+      display: none;
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      z-index: 8;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.92);
+      color: #1e1b04;
+      font-size: 0.66rem;
+      font-weight: 800;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    body.edit-mode .edit-card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .add-card-slot {
+      border: 2px dashed rgba(251, 191, 36, 0.42);
+      border-radius: 13px;
+      background: rgba(251, 191, 36, 0.06);
+      color: #fde68a;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+      padding: 14px 10px;
+      text-align: center;
+      user-select: none;
+    }
+    .add-card-slot:hover {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: var(--accent-amber);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .add-card-slot.office-slot {
+      min-height: 76px;
+      width: 100%;
+    }
+    .add-card-slot.office-col-slot {
+      min-width: 120px;
+      min-height: 214px;
+      align-self: stretch;
+      flex-shrink: 0;
+    }
+    .add-card-slot.class-slot {
+      min-width: 150px;
+      max-width: 180px;
+      height: 266px;
+      flex-shrink: 0;
+    }
+    .add-card-slot.floor-row-slot {
+      width: 100%;
+      min-height: 54px;
+      flex-direction: row;
+      gap: 8px;
+    }
+
+    /* ==========================================
+       管理後台專用深色彈窗系統 (Modal)
+       ========================================== */
+    .admin-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 3200;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .admin-modal-backdrop.open { display: flex; }
+
+    .admin-modal-box {
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      background: #101827;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .admin-modal-box.modal-wide { max-width: 920px; }
+    .admin-modal-box.modal-narrow { max-width: 520px; }
+
+    .admin-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 20px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+    .admin-modal-header h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.16s;
+    }
+    .admin-modal-close:hover { background: rgba(251, 113, 133, 0.25); color: #fff; border-color: var(--accent-red); }
+
+    .admin-modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    .admin-modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 20px;
+      background: rgba(15, 23, 42, 0.92);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+    .admin-footer-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 編輯彈窗內部分頁切換 */
+    .editor-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+    .editor-tab-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(30, 41, 59, 0.55);
+      color: #94a3b8;
+      border-radius: 9px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .editor-tab-btn:hover { color: #fff; background: rgba(51, 65, 85, 0.8); }
+    .editor-tab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    /* 表單元素 */
+    .adm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 14px;
+    }
+    .adm-field { display: flex; flex-direction: column; gap: 5px; }
+    .adm-field.full-span { grid-column: 1 / -1; }
+    .adm-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .adm-label small { color: #64748b; font-weight: 500; }
+    .adm-input, .adm-select {
+      width: 100%;
+      background: #1a2436;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.9rem;
+      transition: 0.16s;
+    }
+    .adm-input:focus, .adm-select:focus {
+      outline: none;
+      background: #212e45;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+    .adm-input.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .adm-secret-box {
+      margin-top: 14px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(14, 165, 233, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+    .adm-secret-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .adm-section-box {
+      margin-top: 14px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .adm-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .adm-section-title {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .extra-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    /* 週課表編輯表格 */
+    .sched-edit-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px;
+      font-size: 0.8rem;
+    }
+    .sched-edit-table th {
+      text-align: center;
+      padding: 6px 4px;
+      color: #7dd3fc;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 7px;
+    }
+    .sched-edit-table td.period-col {
+      width: 58px;
+      text-align: center;
+      font-weight: 800;
+      color: #fcd34d;
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+    .sched-edit-table input {
+      width: 100%;
+      background: #1a2436;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border-radius: 7px;
+      padding: 6px 7px;
+      font-size: 0.8rem;
+    }
+    .sched-edit-table input:focus {
+      outline: none;
+      border-color: var(--accent-green-bright);
+      background: #223047;
+    }
+
+    /* 按鈕樣式 */
+    .adm-btn {
+      border-radius: 9px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .adm-btn:hover { background: rgba(51, 65, 85, 0.95); color: #fff; }
+    .adm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .adm-btn.primary {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+      color: #042f2e;
+    }
+    .adm-btn.primary:hover { filter: brightness(1.08); color: #022c22; }
+    .adm-btn.info {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #7dd3fc;
+    }
+    .adm-btn.info:hover { background: var(--accent-blue); color: #082f49; }
+    .adm-btn.warn {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.48);
+      color: #fde68a;
+    }
+    .adm-btn.warn:hover { background: var(--accent-amber); color: #1e1b04; }
+    .adm-btn.danger {
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.42);
+      color: #fda4af;
+    }
+    .adm-btn.danger:hover { background: var(--accent-red); color: #1f050b; }
+    .adm-btn.sm { padding: 4px 9px; font-size: 0.77rem; }
+
+    /* 清單項目（分頁管理、快照還原、作息設定） */
+    .adm-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(26, 36, 54, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 7px;
+    }
+    .adm-list-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .adm-list-title { font-weight: 700; color: #f8fafc; font-size: 0.9rem; }
+    .adm-list-sub { font-size: 0.76rem; color: #94a3b8; }
+
+    /* Excel 拖曳上傳區 */
+    .drop-zone {
+      border: 2px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      background: rgba(14, 165, 233, 0.07);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #bae6fd;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+    .import-preview-box {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+    .import-warn-list {
+      max-height: 130px;
+      overflow-y: auto;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      color: #fde68a;
+      font-size: 0.78rem;
+    }
+
+    /* 互換座位展開區 */
+    .swap-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+    .swap-panel.open { display: block; }
+
+    /* 雙按鈕確認彈窗 */
+    #appModalCancelBtn { display: none; margin-right: 8px; }
+    .app-modal-btn.cancel {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+    }
+    .app-modal-btn.cancel:hover { background: rgba(148, 163, 184, 0.3); color: #fff; }
+    .app-modal-btn.danger {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(251, 113, 133, 0.2);
+      color: #fecdd3;
+    }
+    .app-modal-btn.danger:hover { background: var(--accent-red); color: #1f050b; }
+
+    @media (max-width: 768px) {
+      .adm-grid { grid-template-columns: 1fr; }
+      .sched-edit-table { font-size: 0.72rem; }
+      .sched-edit-table input { padding: 4px; font-size: 0.72rem; }
+    }
+
   </style>
 </head>
 <body>
@@ -1722,12 +2326,28 @@
         <span id="livePulseDot" class="live-pulse-dot"></span>
         <span id="timeDisplay">📡 系統資料載入中...</span>
       </div>
+      <button id="btnAdminLogin" type="button" class="btn-admin-login" onclick="adminSignIn()" title="管理員 Google 登入（巡檢 IP/MAC 與網頁編輯後台）">🔐 管理</button>
       <div id="adminBar">
         <span>👤 <strong id="adminEmail"></strong></span>
         <button onclick="adminSignOut()" title="登出管理員帳號">登出</button>
       </div>
     </div>
   </header>
+
+  <!-- 管理員專屬控制列（僅白名單管理員登入後顯示） -->
+  <div id="adminPanelBar">
+    <div class="admin-panel-status">
+      <span id="adminModeBadge" class="admin-mode-badge">👁️ 巡檢模式</span>
+      <span id="adminModeHint">已載入班級機密 IP／MAC 顯示於卡片正面（一般訪客無法查看）</span>
+    </div>
+    <div class="admin-panel-actions">
+      <button type="button" id="btnToggleEditMode" class="btn-admin-tool btn-toggle-edit" onclick="toggleEditMode()">🛠️ 開啟編輯</button>
+      <button type="button" class="btn-admin-tool" onclick="openImportModal()">📤 批次匯入 Excel</button>
+      <button type="button" class="btn-admin-tool" onclick="openTabManagerModal()">⚙️ 分頁管理</button>
+      <button type="button" class="btn-admin-tool" onclick="openBellModal()">⏰ 作息設定</button>
+      <button type="button" class="btn-admin-tool" onclick="openBackupModal()">⏪ 快照與備份</button>
+    </div>
+  </div>
 
   <!-- 骨架屏載入畫面 -->
   <div id="loading">
@@ -1829,16 +2449,265 @@
 <!-- 輕量懸浮提示容器 -->
 <div id="toastContainer"></div>
 
-<!-- 自訂訊息彈窗（取代原生 alert） -->
-<div id="appModal" class="app-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target === this) closeModal()">
+<!-- 自訂訊息與確認彈窗（取代原生 alert / confirm） -->
+<div id="appModal" class="app-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target === this) closeModal(false)">
   <div class="app-modal-box">
     <div id="appModalTitle" class="app-modal-title">系統提示</div>
     <div id="appModalBody" class="app-modal-body"></div>
     <div class="app-modal-actions">
-      <button type="button" class="app-modal-btn" onclick="closeModal()">我知道了</button>
+      <button type="button" id="appModalCancelBtn" class="app-modal-btn cancel" onclick="closeModal(false)">取消</button>
+      <button type="button" id="appModalOkBtn" class="app-modal-btn" onclick="closeModal(true)">我知道了</button>
     </div>
   </div>
 </div>
+
+<!-- 全欄位卡片編輯彈窗（辦公室座位 & 校園班級共用） -->
+<div id="cardEditorModal" class="admin-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target === this) closeAdminModal('cardEditorModal')">
+  <div class="admin-modal-box modal-wide">
+    <div class="admin-modal-header">
+      <h3 id="cardEditorTitle">✏️ 編輯卡片</h3>
+      <button type="button" class="admin-modal-close" onclick="closeAdminModal('cardEditorModal')">✕</button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="editor-tabs">
+        <button type="button" id="edTabBasicBtn" class="editor-tab-btn active" onclick="switchEditorTab('basic')">📋 基本資料與擴充欄位</button>
+        <button type="button" id="edTabSchedBtn" class="editor-tab-btn" onclick="switchEditorTab('schedule')">📅 週課表編輯（週一～週五）</button>
+      </div>
+
+      <!-- 分頁 1：基本資料 -->
+      <div id="edPanelBasic">
+        <div id="edBasicFields" class="adm-grid"></div>
+
+        <!-- 班級機密網路欄位（僅編輯班級時顯示） -->
+        <div id="edSecretSection" class="adm-secret-box" style="display:none;">
+          <div class="adm-secret-title">🔐 機密網路資產（僅存於管理員私密節點，一般師生完全無法讀取）</div>
+          <div class="adm-grid">
+            <div class="adm-field">
+              <label class="adm-label" for="edClsIp">IP 位址 <small>雙 IP 請以「 / 」分隔</small></label>
+              <input type="text" id="edClsIp" class="adm-input mono" placeholder="例：172.16.7.112 或 172.16.7.112 / 172.16.7.174">
+            </div>
+            <div class="adm-field">
+              <label class="adm-label" for="edClsMac">智慧電視 / 設備 MAC 位址</label>
+              <input type="text" id="edClsMac" class="adm-input mono" placeholder="例：40:2C:76:65:EE:28">
+            </div>
+          </div>
+        </div>
+
+        <!-- 動態擴充欄位 (extraInfo) -->
+        <div class="adm-section-box">
+          <div class="adm-section-header">
+            <span class="adm-section-title">🏷️ 動態公開擴充欄位（選填，將自動顯示於卡片底部）</span>
+            <button type="button" class="adm-btn sm info" onclick="addEditorExtraRow()">＋ 新增欄位</button>
+          </div>
+          <div id="edExtraContainer"></div>
+          <div id="edExtraEmptyHint" style="font-size:0.78rem; color:#64748b;">目前無額外公開欄位。</div>
+        </div>
+
+        <!-- 一鍵互換座位／教室展開面板 -->
+        <div id="edSwapPanel" class="swap-panel">
+          <div style="font-size:0.84rem; font-weight:800; color:#fde68a; margin-bottom:9px;" id="edSwapTitle">🔄 與其他卡片互換資料</div>
+          <div class="adm-grid">
+            <div class="adm-field">
+              <label class="adm-label" for="edSwapGroup">目標分頁</label>
+              <select id="edSwapGroup" class="adm-select" onchange="populateSwapTargets()"></select>
+            </div>
+            <div class="adm-field">
+              <label class="adm-label" for="edSwapTarget">目標卡片</label>
+              <select id="edSwapTarget" class="adm-select"></select>
+            </div>
+          </div>
+          <div id="edSwapKeepSecretWrap" style="margin-top:9px; display:none;">
+            <label style="font-size:0.8rem; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="edSwapKeepSecret" checked>
+              保持原教室實體 IP／MAC 不動（僅對調班級、導師與課表，建議勾選）
+            </label>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="adm-btn sm" onclick="toggleSwapPanel(false)">取消</button>
+            <button type="button" class="adm-btn sm warn" onclick="executeCardSwap()">✅ 確認互換並儲存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分頁 2：週課表 -->
+      <div id="edPanelSchedule" style="display:none;">
+        <div id="edSchedHint" style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px;"></div>
+        <div style="overflow-x:auto;">
+          <table class="sched-edit-table">
+            <thead>
+              <tr>
+                <th>節次</th><th>星期一</th><th>星期二</th><th>星期三</th><th>星期四</th><th>星期五</th>
+              </tr>
+            </thead>
+            <tbody id="edSchedTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="admin-modal-footer">
+      <div class="admin-footer-group">
+        <button type="button" id="edBtnSwap" class="adm-btn warn" onclick="toggleSwapPanel()">🔄 一鍵互換</button>
+        <button type="button" id="edBtnDelete" class="adm-btn danger" onclick="deleteEditingCard()">🗑️ 刪除此卡片</button>
+      </div>
+      <div class="admin-footer-group">
+        <button type="button" class="adm-btn" onclick="closeAdminModal('cardEditorModal')">取消</button>
+        <button type="button" id="edBtnSave" class="adm-btn primary" onclick="saveEditingCard()">💾 儲存並同步</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 雙軌 Excel 批次匯入彈窗 -->
+<div id="importModal" class="admin-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target === this) closeAdminModal('importModal')">
+  <div class="admin-modal-box">
+    <div class="admin-modal-header">
+      <h3>📤 網頁端 Excel 批次匯入（寫入前自動建立快照）</h3>
+      <button type="button" class="admin-modal-close" onclick="closeAdminModal('importModal')">✕</button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="editor-tabs">
+        <button type="button" id="impTabStcBtn" class="editor-tab-btn active" onclick="switchImportTrack('stc')">📅 入口 A：STC全校配課（僅更新課表）</button>
+        <button type="button" id="impTabMasterBtn" class="editor-tab-btn" onclick="switchImportTrack('master')">🏢 入口 B：教師 / 班級總表（更新座位與 IP/MAC）</button>
+      </div>
+
+      <div id="impDescStc" style="font-size:0.83rem; color:#cbd5e1; margin-bottom:12px; line-height:1.6;">
+        直接上傳校務系統匯出的 <code>STC全校配課.xlsx</code>（自動辨識 <strong>週次、節次、年級、班級、教師姓名、校訂課程名稱</strong> 欄位）。<br>
+        ✅ <strong>僅更新全校教師與班級課表</strong>，完全保留現有座位、導師、分機與機密 IP／MAC。
+      </div>
+      <div id="impDescMaster" style="display:none; font-size:0.83rem; color:#cbd5e1; margin-bottom:12px; line-height:1.6;">
+        直接上傳由本系統「📥 匯出全校老師」或「📥 匯出全校班級」產出並在本機修改好的 <code>.xlsx</code> 檔案。<br>
+        ✅ 自動辨識教師表或班級表、自動保留現有課表，並將 <strong>IP 與 MAC 位址</strong> 安全分流寫入機密節點。
+      </div>
+
+      <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelFileSelected(event)">
+      <div id="excelDropZone" class="drop-zone" onclick="document.getElementById('excelFileInput').click()"
+           ondragover="event.preventDefault(); this.classList.add('dragover')"
+           ondragleave="this.classList.remove('dragover')"
+           ondrop="handleExcelFileDrop(event)">
+        <div style="font-size:1.6rem; margin-bottom:4px;">📂</div>
+        <div style="font-weight:800; font-size:0.95rem;">點擊選擇 Excel 檔案，或將檔案拖曳至此處</div>
+        <div style="font-size:0.78rem; opacity:0.75; margin-top:4px;">支援 .xlsx / .xls / .csv，全程於瀏覽器本機解析核對</div>
+      </div>
+
+      <div id="importPreviewArea" style="display:none;" class="import-preview-box"></div>
+    </div>
+    <div class="admin-modal-footer">
+      <div style="font-size:0.76rem; color:#94a3b8;">🛡️ 按下確認寫入前，系統會自動備份現有資料庫至雲端快照</div>
+      <div class="admin-footer-group">
+        <button type="button" class="adm-btn" onclick="closeAdminModal('importModal')">關閉</button>
+        <button type="button" id="btnConfirmImport" class="adm-btn primary" disabled onclick="commitExcelImport()">✅ 確認覆寫並同步</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 分頁管理彈窗 -->
+<div id="tabManagerModal" class="admin-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target === this) closeAdminModal('tabManagerModal')">
+  <div class="admin-modal-box">
+    <div class="admin-modal-header">
+      <h3>⚙️ 分頁管理（新增、更名、排序、刪除）</h3>
+      <button type="button" class="admin-modal-close" onclick="closeAdminModal('tabManagerModal')">✕</button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="editor-tabs">
+        <button type="button" id="tmTabOfficeBtn" class="editor-tab-btn active" onclick="switchTabManagerType('office')">🏢 辦公室處室分頁</button>
+        <button type="button" id="tmTabClassBtn" class="editor-tab-btn" onclick="switchTabManagerType('class')">🏫 校園大樓棟別分頁</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="text" id="tmNewTabName" class="adm-input" placeholder="輸入新分頁名稱（例如：特教二室 或 H棟）..." onkeydown="if(event.key==='Enter') addNewTabInManager()">
+        <button type="button" class="adm-btn info" style="white-space:nowrap;" onclick="addNewTabInManager()">＋ 新增分頁</button>
+      </div>
+
+      <div id="tmTabList"></div>
+    </div>
+    <div class="admin-modal-footer">
+      <div style="font-size:0.78rem; color:#94a3b8;">提示：更名與排序會於點擊「儲存變更」後一次同步至雲端</div>
+      <div class="admin-footer-group">
+        <button type="button" class="adm-btn" onclick="closeAdminModal('tabManagerModal')">取消</button>
+        <button type="button" class="adm-btn primary" onclick="saveTabManagerChanges()">💾 儲存分頁設定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 作息時間設定彈窗 -->
+<div id="bellModal" class="admin-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target === this) closeAdminModal('bellModal')">
+  <div class="admin-modal-box">
+    <div class="admin-modal-header">
+      <h3>⏰ 校園作息與鐘聲時間設定</h3>
+      <button type="button" class="admin-modal-close" onclick="closeAdminModal('bellModal')">✕</button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="adm-section-box" style="margin-top:0; margin-bottom:14px;">
+        <div class="adm-section-header" style="margin-bottom:8px;">
+          <label style="font-size:0.86rem; font-weight:800; color:#fde68a; display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="bellHomeroomEnabled" checked>
+            啟用中午導師時間自動狀態
+          </label>
+        </div>
+        <div class="adm-grid">
+          <div class="adm-field">
+            <label class="adm-label" for="bellHomeroomStart">開始時間</label>
+            <input type="time" id="bellHomeroomStart" class="adm-input mono" value="12:00">
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="bellHomeroomEnd">結束時間</label>
+            <input type="time" id="bellHomeroomEnd" class="adm-input mono" value="13:05">
+          </div>
+        </div>
+      </div>
+
+      <div class="adm-section-header">
+        <span class="adm-section-title">🔔 第 1～8 節上下課時間</span>
+        <button type="button" class="adm-btn sm info" onclick="addBellPeriodRow()">＋ 新增節次</button>
+      </div>
+      <div id="bellPeriodsContainer"></div>
+    </div>
+    <div class="admin-modal-footer">
+      <button type="button" class="adm-btn warn sm" onclick="resetDefaultBellModal()">↩ 恢復豐東國中預設作息</button>
+      <div class="admin-footer-group">
+        <button type="button" class="adm-btn" onclick="closeAdminModal('bellModal')">取消</button>
+        <button type="button" class="adm-btn primary" onclick="saveBellSettings()">💾 儲存並即時生效</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 快照還原與本機 JSON 備份彈窗 -->
+<div id="backupModal" class="admin-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target === this) closeAdminModal('backupModal')">
+  <div class="admin-modal-box">
+    <div class="admin-modal-header">
+      <h3>⏪ 雲端快照還原與完整 JSON 備份</h3>
+      <button type="button" class="admin-modal-close" onclick="closeAdminModal('backupModal')">✕</button>
+    </div>
+    <div class="admin-modal-body">
+      <div class="adm-section-box" style="margin-top:0; margin-bottom:14px;">
+        <div class="adm-section-title" style="margin-bottom:10px;">💾 本機完整資料庫備份 / 還原（含公開資料＋機密 IP/MAC）</div>
+        <div class="admin-footer-group">
+          <button type="button" class="adm-btn info" onclick="downloadFullJsonBackup()">📥 下載完整 JSON 備份</button>
+          <button type="button" class="adm-btn warn" onclick="document.getElementById('jsonRestoreInput').click()">📤 從本機 JSON 還原</button>
+          <input type="file" id="jsonRestoreInput" accept=".json" style="display:none;" onchange="handleJsonRestoreSelected(event)">
+        </div>
+      </div>
+
+      <div class="adm-section-header">
+        <span class="adm-section-title">☁️ 雲端自動 / 手動快照（保留最新 5 份）</span>
+        <button type="button" class="adm-btn sm primary" onclick="createManualSnapshot()">📸 立即建立快照</button>
+      </div>
+      <div id="snapshotListContainer">
+        <div style="font-size:0.84rem; color:#94a3b8; padding:12px 0;">⏳ 讀取快照清單中...</div>
+      </div>
+    </div>
+    <div class="admin-modal-footer">
+      <div style="font-size:0.76rem; color:#94a3b8;">每次批次匯入 Excel 前皆會自動留存還原點</div>
+      <button type="button" class="adm-btn" onclick="closeAdminModal('backupModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 教師姓名自動建議清單（供班級編輯器導師欄位使用） -->
+<datalist id="allTeachersDatalist"></datalist>
 
 <script>
   const LOCAL_STORAGE_KEY = 'CAMPUS_APP_CACHE_V3_FB';
@@ -1886,15 +2755,78 @@
   let isMapPanning = false;
   let suppressNextMapClick = false;
 
-  const bellSchedule = [
-    { period: 1, start: "08:20", end: "09:05" }, { period: 2, start: "09:15", end: "10:00" },
-    { period: 3, start: "10:10", end: "10:55" }, { period: 4, start: "11:05", end: "11:50" },
-    { period: 5, start: "13:15", end: "14:00" }, { period: 6, start: "14:10", end: "14:55" },
-    { period: 7, start: "15:15", end: "15:55" }, { period: 8, start: "16:05", end: "16:50" }
-  ];
+  const DEFAULT_BELL_CONFIG = {
+    homeroomEnabled: true,
+    homeroomStart: "12:00",
+    homeroomEnd: "13:05",
+    periods: [
+      { period: 1, start: "08:20", end: "09:05" }, { period: 2, start: "09:15", end: "10:00" },
+      { period: 3, start: "10:10", end: "10:55" }, { period: 4, start: "11:05", end: "11:50" },
+      { period: 5, start: "13:15", end: "14:00" }, { period: 6, start: "14:10", end: "14:55" },
+      { period: 7, start: "15:15", end: "15:55" }, { period: 8, start: "16:05", end: "16:50" }
+    ]
+  };
 
-  const refreshTimes = [ "08:21", "09:06", "09:16", "10:01", "10:11", "10:56", "11:06", "11:51", "12:01", "13:06", "13:16", "14:01", "14:11", "14:56", "15:16", "15:56", "16:06", "16:51" ];
+  let bellConfig = JSON.parse(JSON.stringify(DEFAULT_BELL_CONFIG));
+  let bellSchedule = bellConfig.periods.slice();
+  let refreshTimes = [];
   let lastRefreshMinute = "";
+
+  // 管理後台狀態
+  let isAdminAuthorized = false;
+  let isEditMode = false;
+  let classroomSecrets = {};
+  let appModalResolver = null;
+  let currentEditCtx = null;
+  let currentImportTrack = 'stc';
+  let pendingImportPayload = null;
+  let tmCurrentType = 'office';
+  let tmDraftTabs = [];
+  let cachedSnapshots = {};
+
+  function addOneMinuteStr(hhmm) {
+    const parts = String(hhmm || '').split(':');
+    if (parts.length !== 2) return '';
+    const h = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    if (isNaN(h) || isNaN(m)) return '';
+    const total = (h * 60 + m + 1) % 1440;
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  }
+
+  function applyBellConfig(rawCfg) {
+    const src = (rawCfg && typeof rawCfg === 'object') ? rawCfg : DEFAULT_BELL_CONFIG;
+    const rawPeriods = toArray(src.periods).filter(p => p && p.start && p.end);
+    const periods = (rawPeriods.length > 0 ? rawPeriods : DEFAULT_BELL_CONFIG.periods).map((p, idx) => ({
+      period: Number(p.period) || (idx + 1),
+      start: String(p.start).trim(),
+      end: String(p.end).trim()
+    })).sort((a, b) => a.period - b.period);
+
+    bellConfig = {
+      homeroomEnabled: src.homeroomEnabled !== false,
+      homeroomStart: String(src.homeroomStart || '12:00').trim(),
+      homeroomEnd: String(src.homeroomEnd || '13:05').trim(),
+      periods
+    };
+    bellSchedule = bellConfig.periods;
+
+    const timesSet = new Set();
+    if (bellConfig.homeroomEnabled) {
+      const hs = addOneMinuteStr(bellConfig.homeroomStart);
+      const he = addOneMinuteStr(bellConfig.homeroomEnd);
+      if (hs) timesSet.add(hs);
+      if (he) timesSet.add(he);
+    }
+    bellSchedule.forEach(p => {
+      const s1 = addOneMinuteStr(p.start);
+      const e1 = addOneMinuteStr(p.end);
+      if (s1) timesSet.add(s1);
+      if (e1) timesSet.add(e1);
+    });
+    refreshTimes = Array.from(timesSet);
+  }
+  applyBellConfig(DEFAULT_BELL_CONFIG);
 
   // ==========================================
   // 輔助工具：安全儲存、資料正規化、自訂彈窗、Toast、複製姓名、翻牌復位
@@ -1952,18 +2884,53 @@
     const modal = document.getElementById('appModal');
     const titleEl = document.getElementById('appModalTitle');
     const bodyEl = document.getElementById('appModalBody');
+    const cancelBtn = document.getElementById('appModalCancelBtn');
+    const okBtn = document.getElementById('appModalOkBtn');
     if (!modal || !titleEl || !bodyEl) {
       showToast(message, 'warn');
-      return;
+      return Promise.resolve(true);
     }
+    if (appModalResolver) { appModalResolver(false); appModalResolver = null; }
     titleEl.textContent = title || '系統提示';
     bodyEl.textContent = message || '';
+    if (cancelBtn) cancelBtn.style.display = 'none';
+    if (okBtn) { okBtn.textContent = '我知道了'; okBtn.className = 'app-modal-btn'; }
     modal.classList.add('open');
+    return new Promise(resolve => { appModalResolver = resolve; });
   }
 
-  function closeModal() {
+  function showConfirm(title, message, okText = '確定', isDanger = false) {
+    const modal = document.getElementById('appModal');
+    const titleEl = document.getElementById('appModalTitle');
+    const bodyEl = document.getElementById('appModalBody');
+    const cancelBtn = document.getElementById('appModalCancelBtn');
+    const okBtn = document.getElementById('appModalOkBtn');
+    if (!modal || !titleEl || !bodyEl) return Promise.resolve(false);
+    if (appModalResolver) { appModalResolver(false); appModalResolver = null; }
+    titleEl.textContent = title || '確認操作';
+    bodyEl.textContent = message || '';
+    if (cancelBtn) cancelBtn.style.display = 'inline-block';
+    if (okBtn) {
+      okBtn.textContent = okText;
+      okBtn.className = isDanger ? 'app-modal-btn danger' : 'app-modal-btn';
+    }
+    modal.classList.add('open');
+    return new Promise(resolve => { appModalResolver = resolve; });
+  }
+
+  function closeModal(result = false) {
     const modal = document.getElementById('appModal');
     if (modal) modal.classList.remove('open');
+    if (appModalResolver) {
+      const fn = appModalResolver;
+      appModalResolver = null;
+      fn(Boolean(result));
+    }
+  }
+
+  function closeAdminModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
   }
 
   function showToast(message, type = 'info') {
@@ -2187,8 +3154,8 @@
       if (e.clientX > rect.left + target.clientWidth) return;
     }
 
-    // 忽略上方工具列、搜尋框、分頁標籤、視圖切換、標頭、彈窗與提示
-    if (target.closest('.toolbar-card, .nav-pills, .view-switcher, .app-header, #toastContainer, #appModal')) {
+    // 忽略上方工具列、搜尋框、分頁標籤、視圖切換、標頭、管理列、彈窗與提示
+    if (isEditMode || target.closest('.toolbar-card, .nav-pills, .view-switcher, .app-header, #adminPanelBar, #toastContainer, #appModal, .admin-modal-backdrop')) {
       return;
     }
 
@@ -2223,7 +3190,12 @@
     } else if (e.key === 'Escape') {
       const modal = document.getElementById('appModal');
       if (modal && modal.classList.contains('open')) {
-        closeModal();
+        closeModal(false);
+        return;
+      }
+      const openAdminModal = document.querySelector('.admin-modal-backdrop.open');
+      if (openAdminModal) {
+        openAdminModal.classList.remove('open');
         return;
       }
       const anyAcOpen = document.querySelector('.autocomplete-dropdown.open');
@@ -2275,7 +3247,7 @@
       const remoteUpdatedAt = tsSnap.val();
       if (!remoteUpdatedAt) {
         if (!isInitialized) {
-          document.getElementById('loadingText').innerHTML = '📭 資料庫尚未初始化，請先於試算表 Apps Script 執行一次 <code>setupAutoSyncTrigger</code> 完成初次同步。';
+          document.getElementById('loadingText').innerHTML = '📭 資料庫尚未初始化，請點擊右上角「🔐 管理」登入管理員後匯入資料或新增分頁。';
         }
         return;
       }
@@ -2301,12 +3273,176 @@
   };
 
   // ==========================================
-  // Google 管理員登入驗證與一鍵匯出 .xlsx
+  // Google 管理員登入驗證、巡檢／編輯模式與一鍵匯出 .xlsx
   // ==========================================
+  async function adminSignIn() {
+    if (!auth || !db) {
+      showToast('⚠️ Firebase 尚未完成初始化', 'warn');
+      return;
+    }
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const cred = await auth.signInWithPopup(provider);
+      await verifyAndLoadAdmin(cred.user, true);
+    } catch (err) {
+      const code = err && err.code ? String(err.code) : '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      if (code === 'auth/unauthorized-domain') {
+        showModal('網域尚未授權', '此網域尚未加入 Firebase Authentication「已授權的網域 (Authorized domains)」，請先至 Firebase 控制台新增網域後再試。');
+      } else {
+        showToast(`❌ 登入失敗：${err.message || err}`, 'error');
+      }
+    }
+  }
+
+  async function verifyAndLoadAdmin(user, isManualLogin = false) {
+    if (!user || !db) return false;
+    try {
+      // 驗證白名單：讀取機密節點，非白名單會直接觸發 PERMISSION_DENIED
+      const secSnap = await db.ref('private_campus/classroomSecrets').once('value');
+      let loadedSecrets = secSnap.val();
+
+      // 若尚未遷移至 private_campus，自動向舊版 private_export/classrooms 救援讀取
+      if (!loadedSecrets || Object.keys(loadedSecrets).length === 0) {
+        loadedSecrets = {};
+        const legacySnap = await db.ref('private_export/classrooms').once('value');
+        const legacyData = legacySnap.val();
+        const lHeaders = toArray(legacyData && legacyData.headers);
+        const lRows = toArray(legacyData && legacyData.rows).map(r => toArray(r));
+        if (lHeaders.length && lRows.length) {
+          const iBldg = lHeaders.findIndex(h => String(h).includes('棟別'));
+          const iId = lHeaders.findIndex(h => String(h).includes('位置編號'));
+          const iCls = lHeaders.findIndex(h => String(h).includes('班級'));
+          const iNote = lHeaders.findIndex(h => String(h).includes('彈性') || String(h).includes('位置代號'));
+          const iIp = lHeaders.findIndex(h => String(h).toUpperCase().includes('IP'));
+          const iMac = lHeaders.findIndex(h => String(h).toUpperCase().includes('MAC'));
+          const usedIds = {};
+          lRows.forEach(row => {
+            const bldg = iBldg >= 0 ? String(row[iBldg] || '').trim() : '';
+            if (!bldg || !allRoomsData[bldg]) return;
+            const ipVal = iIp >= 0 ? String(row[iIp] || '').trim() : '';
+            const macVal = iMac >= 0 ? String(row[iMac] || '').trim() : '';
+            if (!ipVal && !macVal) return;
+
+            let targetId = iId >= 0 ? String(row[iId] || '').trim() : '';
+            if (!targetId) {
+              const clsVal = iCls >= 0 ? String(row[iCls] || '').trim() : '';
+              const noteVal = iNote >= 0 ? String(row[iNote] || '').trim() : '';
+              const candidate = (allRoomsData[bldg] || []).find(r => {
+                const key = `${bldg}::${r.id}`;
+                if (usedIds[key]) return false;
+                if (noteVal && r.note === noteVal) return true;
+                if (clsVal && r.className === clsVal) return true;
+                return false;
+              });
+              if (candidate) targetId = candidate.id;
+            }
+            if (targetId) {
+              usedIds[`${bldg}::${targetId}`] = true;
+              if (!loadedSecrets[bldg]) loadedSecrets[bldg] = {};
+              loadedSecrets[bldg][targetId] = { ip: ipVal, mac: macVal };
+            }
+          });
+        }
+      }
+
+      classroomSecrets = loadedSecrets || {};
+      isAdminAuthorized = true;
+      updateAdminUI();
+      if (currentOffice) renderOffice(currentOffice);
+      if (currentFloor) renderFloor(currentFloor);
+      if (isManualLogin) {
+        showToast(`🔓 歡迎管理員 ${user.email}，已載入巡檢機密資料`, 'success');
+      }
+      return true;
+    } catch (err) {
+      const msg = String((err && (err.code || err.message)) || err).toLowerCase();
+      if (msg.includes('permission_denied') || msg.includes('permission denied')) {
+        if (isManualLogin) {
+          showModal('⛔ 權限不足', `帳號「${user.email || '目前帳號'}」不在管理員白名單中，無法進入管理後台或查看機密 IP／MAC。
+
+系統將自動登出，請改用已授權的管理員 Google 帳號登入。`);
+        }
+        isAdminAuthorized = false;
+        isEditMode = false;
+        classroomSecrets = {};
+        updateAdminUI();
+        auth.signOut();
+      } else {
+        console.error('管理員驗證失敗:', err);
+        if (isManualLogin) showToast(`❌ 驗證失敗：${err.message || err}`, 'error');
+      }
+      return false;
+    }
+  }
+
+  function updateAdminUI() {
+    const bar = document.getElementById('adminBar');
+    const emailEl = document.getElementById('adminEmail');
+    const loginBtn = document.getElementById('btnAdminLogin');
+    const panelBar = document.getElementById('adminPanelBar');
+    const modeBadge = document.getElementById('adminModeBadge');
+    const modeHint = document.getElementById('adminModeHint');
+    const toggleBtn = document.getElementById('btnToggleEditMode');
+    const user = auth && auth.currentUser;
+
+    if (isAdminAuthorized && user && user.email) {
+      document.body.classList.add('admin-logged-in');
+      document.body.classList.toggle('edit-mode', isEditMode);
+      if (emailEl) emailEl.innerText = user.email;
+      if (bar) bar.style.display = 'inline-flex';
+      if (loginBtn) loginBtn.style.display = 'none';
+      if (panelBar) panelBar.style.display = 'flex';
+      if (modeBadge) modeBadge.innerText = isEditMode ? '🛠️ 編輯模式中' : '👁️ 巡檢模式';
+      if (modeHint) {
+        modeHint.innerText = isEditMode
+          ? '點擊任意卡片（含空位／空教室）即可直接編輯；暫停翻面與跳轉避免誤觸'
+          : '已載入班級機密 IP／MAC 顯示於卡片正面（點擊 IP／MAC 可快速複製）';
+      }
+      if (toggleBtn) toggleBtn.innerText = isEditMode ? '✅ 結束編輯' : '🛠️ 開啟編輯';
+    } else {
+      document.body.classList.remove('admin-logged-in', 'edit-mode');
+      if (bar) bar.style.display = 'none';
+      if (emailEl) emailEl.innerText = '';
+      if (loginBtn) loginBtn.style.display = 'inline-flex';
+      if (panelBar) panelBar.style.display = 'none';
+    }
+  }
+
+  function toggleEditMode(forceState) {
+    if (!isAdminAuthorized) return;
+    isEditMode = (typeof forceState === 'boolean') ? forceState : !isEditMode;
+    if (isEditMode) {
+      unflipAllCards();
+      clearFx();
+    }
+    updateAdminUI();
+    if (currentOffice) renderOffice(currentOffice);
+    if (currentFloor) renderFloor(currentFloor);
+    showToast(isEditMode ? '🛠️ 已進入編輯模式：點選任意卡片即可修改' : '👁️ 已切換回巡檢模式', 'info');
+  }
+
+  function getRoomSecret(floorName, roomId) {
+    if (!isAdminAuthorized) return { ip: '', mac: '' };
+    const bldgMap = classroomSecrets && classroomSecrets[floorName];
+    const rec = bldgMap && bldgMap[String(roomId)];
+    return {
+      ip: rec && rec.ip ? String(rec.ip).trim() : '',
+      mac: rec && rec.mac ? String(rec.mac).trim() : ''
+    };
+  }
+
   function adminSignOut() {
     if (!auth) return;
+    isAdminAuthorized = false;
+    isEditMode = false;
+    classroomSecrets = {};
+    updateAdminUI();
     auth.signOut().then(() => {
-      showToast('已登出管理員帳號', 'info');
+      if (currentOffice) renderOffice(currentOffice);
+      if (currentFloor) renderFloor(currentFloor);
+      showToast('已登出管理員帳號並隱藏機密資料', 'info');
     });
   }
 
@@ -2332,25 +3468,27 @@
     btn.innerText = '⏳ 驗證權限中...';
 
     try {
-      let user = auth.currentUser;
-      if (!user) {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        const cred = await auth.signInWithPopup(provider);
-        user = cred.user;
+      if (!isAdminAuthorized) {
+        let user = auth.currentUser;
+        if (!user) {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          const cred = await auth.signInWithPopup(provider);
+          user = cred.user;
+        }
+        const ok = await verifyAndLoadAdmin(user, true);
+        if (!ok) return;
       }
 
       btn.innerText = '⏳ 產出試算表...';
 
-      const nodePath = (type === 'teachers') ? 'private_export/teachers' : 'private_export/classrooms';
-      const snap = await db.ref(nodePath).once('value');
-      const exportData = snap.val();
-
+      const built = buildPrivateExportPayload(new Date().toISOString());
+      const exportData = (type === 'teachers') ? built.teachers : built.classrooms;
       const headers = toArray(exportData && exportData.headers);
       const rows = toArray(exportData && exportData.rows).map(r => toArray(r));
 
       if (!headers.length) {
-        showToast('📭 找不到可匯出的資料，請確認試算表已完成同步', 'warn');
+        showToast('📭 找不到可匯出的資料', 'warn');
         return;
       }
 
@@ -2375,7 +3513,7 @@
 
       ws['!cols'] = (type === 'teachers')
         ? [{ wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 8 }, { wch: 16 }, { wch: 14 }, { wch: 12 }]
-        : [{ wch: 10 }, { wch: 14 }, { wch: 18 }, { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 22 }];
+        : [{ wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 24 }, { wch: 22 }];
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, '全校總表');
@@ -2389,15 +3527,9 @@
       console.error('匯出錯誤:', err);
       const code = err && err.code ? String(err.code) : '';
       const msg = err && err.message ? String(err.message) : String(err);
-
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-        // 使用者取消登入
-      } else if (code === 'auth/unauthorized-domain') {
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      if (code === 'auth/unauthorized-domain') {
         showModal('網域尚未授權', '此網域尚未加入 Firebase Authentication「已授權的網域 (Authorized domains)」，請先至 Firebase 控制台新增網域後再試。');
-      } else if (code.includes('PERMISSION_DENIED') || msg.toLowerCase().includes('permission_denied') || msg.toLowerCase().includes('permission denied')) {
-        const email = (auth.currentUser && auth.currentUser.email) ? auth.currentUser.email : '目前帳號';
-        showModal('⛔ 權限不足', `帳號「${email}」不在管理員白名單中，無法匯出機密資料。\n\n系統將自動登出，您可重新點擊匯出並切換為授權的管理員 Google 帳號。`);
-        auth.signOut();
       } else {
         showToast(`❌ 匯出失敗：${msg}`, 'error');
       }
@@ -2431,11 +3563,17 @@
       result.text = `週${dayChar} ${clockStr} ｜ 非上課日`;
       return result;
     }
-    if (timeNum >= 1200 && timeNum <= 1305) {
-      result.isHomeroomTime = true;
-      result.isActiveClass = true;
-      result.text = `週${dayChar} ${clockStr} ｜ 中午導師時間 (12:00–13:05)`;
-      return result;
+    if (bellConfig.homeroomEnabled) {
+      const hs = bellConfig.homeroomStart.split(':');
+      const he = bellConfig.homeroomEnd.split(':');
+      const hStart = parseInt(hs[0], 10) * 100 + parseInt(hs[1], 10);
+      const hEnd = parseInt(he[0], 10) * 100 + parseInt(he[1], 10);
+      if (timeNum >= hStart && timeNum <= hEnd) {
+        result.isHomeroomTime = true;
+        result.isActiveClass = true;
+        result.text = `週${dayChar} ${clockStr} ｜ 中午導師時間 (${bellConfig.homeroomStart}–${bellConfig.homeroomEnd})`;
+        return result;
+      }
     }
     for (let i = 0; i < bellSchedule.length; i++) {
       const s = bellSchedule[i].start.split(":");
@@ -2618,6 +3756,8 @@
     allRoomsData = normalizeGroupMap(response && response.classroom);
     officeOrder = toArray(response && response.officeOrder);
     classroomOrder = toArray(response && response.classroomOrder);
+    if (response && response.bellConfig) applyBellConfig(response.bellConfig);
+    refreshTeachersDatalist();
 
     applyDynamicStatus();
     buildTabs();
@@ -2636,6 +3776,8 @@
     allRoomsData = normalizeGroupMap(response && response.classroom);
     officeOrder = toArray(response && response.officeOrder);
     classroomOrder = toArray(response && response.classroomOrder);
+    if (response && response.bellConfig) applyBellConfig(response.bellConfig);
+    refreshTeachersDatalist();
     applyDynamicStatus();
     buildTabs();
 
@@ -2851,11 +3993,20 @@
     );
   }
 
-  function isRoomMatch(r, q) {
+  function isRoomMatch(r, q, floorOverride) {
     if (!matchesClassQuickFilter(r)) return false;
     if (!q) return true;
     const kw = q.toLowerCase();
+    let secretMatch = false;
+    if (isAdminAuthorized) {
+      const flKey = floorOverride || currentFloor;
+      const sec = getRoomSecret(flKey, r.id);
+      if ((sec.ip && sec.ip.toLowerCase().includes(kw)) || (sec.mac && sec.mac.toLowerCase().includes(kw))) {
+        secretMatch = true;
+      }
+    }
     return Boolean(
+      secretMatch ||
       (r.className && r.className.toLowerCase().includes(kw)) ||
       (r.id && r.id.toLowerCase().includes(kw)) ||
       (r.teacher && r.teacher.toLowerCase().includes(kw)) ||
@@ -3014,7 +4165,7 @@
 
     getOrderedKeys(allRoomsData, classroomOrder).forEach(fl => {
       const arr = allRoomsData[fl] || [];
-      const count = arr.filter(r => isRoomMatch(r, q)).length;
+      const count = arr.filter(r => isRoomMatch(r, q, fl)).length;
       totalMatches += count;
       if (count > 0 && !firstMatchedFloor) {
         firstMatchedFloor = fl;
@@ -3481,10 +4632,14 @@
           const topPillHtml = `<div class="office-o1-pill">${pillParts.join('<span class="office-o1-sep"></span>')}</div>`;
 
           // 2. 中央核心區（方案 O1-B）：大字姓名置上、科別／導師置下、上課去向跳轉
-          const nameBtnHtml = `<button type="button" class="office-o1-name" onclick="copyName(event, '${escapeJsStr(dName)}')" title="點擊快速複製姓名">${escapeHtml(dName)}</button>`;
+          const nameBtnHtml = isEditMode
+            ? `<div class="office-o1-name">${escapeHtml(dName)}</div>`
+            : `<button type="button" class="office-o1-name" onclick="copyName(event, '${escapeJsStr(dName)}')" title="點擊快速複製姓名">${escapeHtml(dName)}</button>`;
           let roleHtml = '';
           if (hrClass) {
-            roleHtml = `<button type="button" class="office-o1-homeroom-btn" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(hrClass)}')" title="跳轉至 ${escapeHtml(hrClass)} 班教室">${escapeHtml(hrClass)} 導師 ↗</button>`;
+            roleHtml = isEditMode
+              ? `<div class="office-o1-homeroom-btn">${escapeHtml(hrClass)} 導師</div>`
+              : `<button type="button" class="office-o1-homeroom-btn" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(hrClass)}')" title="跳轉至 ${escapeHtml(hrClass)} 班教室">${escapeHtml(hrClass)} 導師 ↗</button>`;
           } else if (deptText) {
             roleHtml = `<div class="office-o1-role">${escapeHtml(deptText)}</div>`;
           }
@@ -3494,7 +4649,9 @@
             const locText = String(s.classLocation).trim();
             const q = (locText.match(/^[a-zA-Z0-9]+/) || [])[0] || locText;
             const locCls = isInClass ? 'loc-busy' : 'loc-warn';
-            locHtml = `<button type="button" class="office-o1-loc-btn ${locCls}" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(q)}')" title="跳轉至 ${escapeHtml(q)} 班教室">👉 ${escapeHtml(locText)} ↗</button>`;
+            locHtml = isEditMode
+              ? `<div class="office-o1-loc-btn ${locCls}">👉 ${escapeHtml(locText)}</div>`
+              : `<button type="button" class="office-o1-loc-btn ${locCls}" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(q)}')" title="跳轉至 ${escapeHtml(q)} 班教室">👉 ${escapeHtml(locText)} ↗</button>`;
           }
 
           // 3. 底部列：動態擴充欄位自動由下延伸 + 課表 ↻
@@ -3538,12 +4695,34 @@
             <div class="class-e-empty-sub">未配置座位</div>`;
         }
 
-        const bk = ept ? '' : buildCardBackHtml('office', officeName, s.id, s.fullSchedule, globalCurrentDay);
+        const bk = (ept || isEditMode) ? '' : buildCardBackHtml('office', officeName, s.id, s.fullSchedule, globalCurrentDay);
+        const editBadgeHtml = isEditMode ? '<span class="edit-card-badge">✏️ 編輯</span>' : '';
+        const cardClickAttr = isEditMode
+          ? `onclick="openCardEditor('office', '${escapeJsStr(officeName)}', '${escapeJsStr(s.id)}')"`
+          : (!ept ? `onclick="toggleCardFlip(this)"` : '');
 
-        html += `<div class="seat-card ${ept ? 'is-empty' : ''}" id="seat-office-${s.id}" ${!ept ? `onclick="toggleCardFlip(this)"` : ''}><div class="flip-card-inner"><div class="${fc}">${frontInnerHtml}</div><div class="flip-card-back" id="back-office-${s.id}" data-view-day="${globalCurrentDay}">${bk}</div></div></div>`;
+        html += `<div class="seat-card ${ept ? 'is-empty' : ''}" id="seat-office-${s.id}" ${cardClickAttr}><div class="flip-card-inner"><div class="${fc}">${editBadgeHtml}${frontInnerHtml}</div><div class="flip-card-back" id="back-office-${s.id}" data-view-day="${globalCurrentDay}">${bk}</div></div></div>`;
       });
+
+      if (isEditMode) {
+        const maxRow = cols[c].reduce((mx, item) => Math.max(mx, parseInt(String(item.id || '').split('-')[1], 10) || 0), 0);
+        const nextRowId = `${c}-${maxRow + 1}`;
+        html += `<button type="button" class="add-card-slot office-slot" onclick="openNewCardEditor('office', '${escapeJsStr(officeName)}', '${escapeJsStr(nextRowId)}')">＋ 新增座位<small>預填 ${escapeHtml(nextRowId)}</small></button>`;
+      }
       colDiv.innerHTML = html; map.appendChild(colDiv);
     });
+
+    if (isEditMode) {
+      const colNums = Object.keys(cols).map(Number).filter(n => !isNaN(n));
+      const nextCol = (colNums.length > 0 ? Math.max(...colNums) : 0) + 1;
+      const nextColId = `${nextCol}-1`;
+      const addColBtn = document.createElement('button');
+      addColBtn.type = 'button';
+      addColBtn.className = 'add-card-slot office-col-slot';
+      addColBtn.innerHTML = `＋<br>新增直欄<small>預填 ${escapeHtml(nextColId)}</small>`;
+      addColBtn.onclick = () => openNewCardEditor('office', officeName, nextColId);
+      map.appendChild(addColBtn);
+    }
 
     updateUnflipButtons();
     applyOfficeCardFilterVisuals();
@@ -3675,7 +4854,9 @@
           }
           if (teacherText) {
             pillSegments.push(
-              `<button type="button" class="class-e-teacher" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(teacherText)}')" title="跳轉至 ${escapeHtml(teacherText)} 老師座位">導師：${escapeHtml(teacherText)}</button>`
+              isEditMode
+                ? `<span class="class-e-teacher" style="text-decoration:none;cursor:pointer;">導師：${escapeHtml(teacherText)}</span>`
+                : `<button type="button" class="class-e-teacher" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(teacherText)}')" title="跳轉至 ${escapeHtml(teacherText)} 老師座位">導師：${escapeHtml(teacherText)}</button>`
             );
           }
           const topPillHtml = pillSegments.length > 0
@@ -3686,7 +4867,7 @@
           let statusHtml = '';
           if (subj && subj.includes('(')) {
             const m = subj.match(/\((.*?)\)/);
-            if (m && m[1]) {
+            if (m && m[1] && !isEditMode) {
               statusHtml = `<div class="class-e-status status-inclass subject-link" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(m[1])}')" title="查看 ${escapeHtml(m[1])} 老師座位">● 👉 ${escapeHtml(subj)}</div>`;
             } else {
               statusHtml = `<div class="class-e-status status-inclass">● ${escapeHtml(subj)}</div>`;
@@ -3699,8 +4880,11 @@
             statusHtml = `<div class="class-e-status status-idle">● ${escapeHtml(subj || '下課時間')}</div>`;
           }
 
-          // 3. 底部經典單列 IP + 動態擴充欄位（如智慧電視 MAC 等）自然往下延伸
-          const extraList = Array.isArray(r.extraInfo) ? r.extraInfo : [];
+          // 3. 底部公開動態擴充欄位 + 管理員巡檢專屬機密 IP／MAC 列
+          const extraList = (Array.isArray(r.extraInfo) ? r.extraInfo : []).filter(e => {
+            const lbl = String(e.label || '').toUpperCase();
+            return lbl !== 'IP' && !lbl.includes('MAC');
+          });
           let primaryMetaHtml = '<span class="class-e-meta-primary"></span>';
           let extraRowsHtml = '';
 
@@ -3712,6 +4896,20 @@
             }
           }
 
+          let secretBoxHtml = '';
+          if (isAdminAuthorized) {
+            const sec = getRoomSecret(floorName, r.id);
+            if (sec.ip || sec.mac) {
+              const ipRow = sec.ip
+                ? `<div class="admin-secret-row"><span class="admin-secret-key">IP</span><span class="admin-secret-val" ${!isEditMode ? `onclick="event.stopPropagation(); copyTextToClipboard('${escapeJsStr(sec.ip)}', '📋 已複製 IP：${escapeJsStr(sec.ip)}')"` : ''} title="${escapeHtml(sec.ip)}">${escapeHtml(sec.ip)}</span></div>`
+                : '';
+              const macRow = sec.mac
+                ? `<div class="admin-secret-row"><span class="admin-secret-key">MAC</span><span class="admin-secret-val" ${!isEditMode ? `onclick="event.stopPropagation(); copyTextToClipboard('${escapeJsStr(sec.mac)}', '📋 已複製 MAC：${escapeJsStr(sec.mac)}')"` : ''} title="${escapeHtml(sec.mac)}">${escapeHtml(sec.mac)}</span></div>`
+                : '';
+              secretBoxHtml = `<div class="admin-secret-footer">${ipRow}${macRow}</div>`;
+            }
+          }
+
           const footerHtml = `
             <div class="class-e-footer">
               <div class="class-e-footer-row">
@@ -3719,6 +4917,7 @@
                 <span class="class-e-flip-tag">課表 ↻</span>
               </div>
               ${extraRowsHtml}
+              ${secretBoxHtml}
             </div>`;
 
           frontInnerHtml = `
@@ -3731,24 +4930,56 @@
             </div>
             ${footerHtml}`;
         } else {
-          const emptyPill = noteText ? `<div class="class-e-empty-pill">${escapeHtml(noteText)}</div>` : `<div style="height:26px;"></div>`;
+          const emptyPill = noteText ? `<div class="class-e-empty-pill">${escapeHtml(noteText)}</div>` : `<div class="class-e-empty-pill">${escapeHtml(r.id)}</div>`;
+          let emptySecretHtml = '';
+          if (isAdminAuthorized) {
+            const sec = getRoomSecret(floorName, r.id);
+            if (sec.ip || sec.mac) {
+              const ipRow = sec.ip ? `<div class="admin-secret-row"><span class="admin-secret-key">IP</span><span class="admin-secret-val" title="${escapeHtml(sec.ip)}">${escapeHtml(sec.ip)}</span></div>` : '';
+              const macRow = sec.mac ? `<div class="admin-secret-row"><span class="admin-secret-key">MAC</span><span class="admin-secret-val" title="${escapeHtml(sec.mac)}">${escapeHtml(sec.mac)}</span></div>` : '';
+              emptySecretHtml = `<div class="admin-secret-footer">${ipRow}${macRow}</div>`;
+            }
+          }
           frontInnerHtml = `
             ${emptyPill}
             <div class="class-e-center">
               <div class="class-name" style="font-size:1.55rem;">空教室</div>
             </div>
-            <div class="class-e-empty-sub">目前未排班級</div>`;
+            <div class="class-e-empty-sub">目前未排班級</div>
+            ${emptySecretHtml}`;
         }
 
-        const bk = ept ? '' : buildCardBackHtml('class', floorName, r.id, r.fullSchedule, globalCurrentDay);
+        const bk = (ept || isEditMode) ? '' : buildCardBackHtml('class', floorName, r.id, r.fullSchedule, globalCurrentDay);
+        const editBadgeHtml = isEditMode ? '<span class="edit-card-badge">✏️ 編輯</span>' : '';
+        const cardClickAttr = isEditMode
+          ? `onclick="openCardEditor('class', '${escapeJsStr(floorName)}', '${escapeJsStr(r.id)}')"`
+          : (!ept ? `onclick="toggleCardFlip(this)"` : '');
 
-        html += `<div class="seat-card ${ept ? 'is-empty' : ''}" id="seat-class-${r.id}" ${!ept ? `onclick="toggleCardFlip(this)"` : ''}><div class="flip-card-inner"><div class="${fc}">${frontInnerHtml}</div><div class="flip-card-back" id="back-class-${r.id}" data-view-day="${globalCurrentDay}">${bk}</div></div></div>`;
+        html += `<div class="seat-card ${ept ? 'is-empty' : ''}" id="seat-class-${r.id}" ${cardClickAttr}><div class="flip-card-inner"><div class="${fc}">${editBadgeHtml}${frontInnerHtml}</div><div class="flip-card-back" id="back-class-${r.id}" data-view-day="${globalCurrentDay}">${bk}</div></div></div>`;
       });
+
+      if (isEditMode) {
+        const maxSeq = fls[fNum].reduce((mx, item) => Math.max(mx, parseInt(String(item.id || '').split('-')[1], 10) || 0), 0);
+        const nextRoomId = `${fNum}-${maxSeq + 1}`;
+        html += `<button type="button" class="add-card-slot class-slot" onclick="openNewCardEditor('class', '${escapeJsStr(floorName)}', '${escapeJsStr(nextRoomId)}')">＋ 新增教室<small>預填 ${escapeHtml(nextRoomId)}</small></button>`;
+      }
 
       row.innerHTML = html;
       fw.appendChild(row);
       map.appendChild(fw);
     });
+
+    if (isEditMode) {
+      const fNums = Object.keys(fls).map(Number).filter(n => !isNaN(n));
+      const nextFloor = (fNums.length > 0 ? Math.max(...fNums) : 0) + 1;
+      const nextFloorId = `${nextFloor}-1`;
+      const addFloorBtn = document.createElement('button');
+      addFloorBtn.type = 'button';
+      addFloorBtn.className = 'add-card-slot floor-row-slot';
+      addFloorBtn.innerHTML = `＋ 新增樓層列<small>預填 ${nextFloor}F（位置編號 ${escapeHtml(nextFloorId)}）</small>`;
+      addFloorBtn.onclick = () => openNewCardEditor('class', floorName, nextFloorId);
+      map.appendChild(addFloorBtn);
+    }
 
     updateUnflipButtons();
     applyClassCardFilterVisuals();
@@ -3766,7 +4997,7 @@
     let tFl = currentFloor;
     if (!tr) {
       for (const fl of getOrderedKeys(allRoomsData, classroomOrder)) {
-        tr = (allRoomsData[fl] || []).find(r => isRoomMatch(r, q));
+        tr = (allRoomsData[fl] || []).find(r => isRoomMatch(r, q, fl));
         if (tr) { tFl = fl; break; }
       }
     }
@@ -3846,14 +5077,21 @@
       auth = firebase.auth();
 
       auth.onAuthStateChanged(user => {
-        const bar = document.getElementById('adminBar');
-        const emailEl = document.getElementById('adminEmail');
         if (user && user.email) {
-          if (emailEl) emailEl.innerText = user.email;
-          if (bar) bar.style.display = 'inline-flex';
+          if (!isAdminAuthorized) {
+            verifyAndLoadAdmin(user, false);
+          } else {
+            updateAdminUI();
+          }
         } else {
-          if (bar) bar.style.display = 'none';
-          if (emailEl) emailEl.innerText = '';
+          isAdminAuthorized = false;
+          isEditMode = false;
+          classroomSecrets = {};
+          updateAdminUI();
+          if (isInitialized) {
+            if (currentOffice) renderOffice(currentOffice);
+            if (currentFloor) renderFloor(currentFloor);
+          }
         }
       });
       return true;
@@ -3864,6 +5102,1563 @@
       return false;
     }
   }
+
+  // ==========================================
+  // 管理後台核心：資料正規化、同步儲存、卡片編輯、互換、Excel 批次匯入、分頁、作息與快照
+  // ==========================================
+  function isValidFirebaseKey(str) {
+    const s = String(str || '').trim();
+    return s.length > 0 && !/[.#$\[\]\/]/.test(s);
+  }
+
+  function refreshTeachersDatalist() {
+    const dl = document.getElementById('allTeachersDatalist');
+    if (!dl) return;
+    const names = new Set();
+    getOrderedKeys(allOfficeData, officeOrder).forEach(off => {
+      (allOfficeData[off] || []).forEach(s => {
+        const n = String(s.name || '').trim();
+        if (n && n !== '空位' && n !== '無座位' && n !== '電腦桌' && n !== '預') names.add(n);
+      });
+    });
+    const sorted = Array.from(names).sort((a, b) => a.localeCompare(b, 'zh-TW', { collation: 'stroke' }));
+    dl.innerHTML = sorted.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+  }
+
+  function normalizeScheduleObj(fs) {
+    const out = {};
+    if (!fs || typeof fs !== 'object') return out;
+    for (let d = 1; d <= 5; d++) {
+      const dayVal = fs[d] || fs[String(d)];
+      if (!dayVal || typeof dayVal !== 'object') continue;
+      const pMap = {};
+      for (let p = 1; p <= 8; p++) {
+        const txt = dayVal[p] !== undefined ? String(dayVal[p] || '').trim() : (dayVal[String(p)] !== undefined ? String(dayVal[String(p)] || '').trim() : '');
+        if (txt) pMap[String(p)] = txt;
+      }
+      if (Object.keys(pMap).length > 0) out[String(d)] = pMap;
+    }
+    return out;
+  }
+
+  function buildCleanPublicPayload(nowIso) {
+    const cleanOffice = {};
+    const oKeys = getOrderedKeys(allOfficeData, officeOrder);
+    oKeys.forEach(off => {
+      cleanOffice[off] = (allOfficeData[off] || []).map(s => {
+        const item = {
+          id: String(s.id || '').trim(),
+          name: String(s.name || '').trim(),
+          dept: String(s.dept || '').trim(),
+          ext: String(s.ext || '').trim(),
+          homeroomClass: String(s.homeroomClass || '').trim()
+        };
+        const extras = toArray(s.extraInfo).filter(e => e && String(e.label || '').trim() && String(e.value || '').trim())
+          .map(e => ({ label: String(e.label).trim(), value: String(e.value).trim() }));
+        if (extras.length > 0) item.extraInfo = extras;
+        const fs = normalizeScheduleObj(s.fullSchedule);
+        if (Object.keys(fs).length > 0) item.fullSchedule = fs;
+        return item;
+      });
+    });
+
+    const cleanClassroom = {};
+    const cKeys = getOrderedKeys(allRoomsData, classroomOrder);
+    cKeys.forEach(bldg => {
+      cleanClassroom[bldg] = (allRoomsData[bldg] || []).map(r => {
+        const item = {
+          id: String(r.id || '').trim(),
+          className: String(r.className || '').trim(),
+          teacher: String(r.teacher || '').trim(),
+          ext: String(r.ext || '').trim(),
+          note: String(r.note || '').trim()
+        };
+        // 選項 B 強制防護：公開節點絕不寫入任何 IP 或 MAC 欄位
+        const extras = toArray(r.extraInfo).filter(e => {
+          if (!e) return false;
+          const lbl = String(e.label || '').trim();
+          const val = String(e.value || '').trim();
+          const upper = lbl.toUpperCase();
+          return lbl && val && upper !== 'IP' && !upper.includes('IP位址') && !upper.includes('IP 位址') && !upper.includes('MAC');
+        }).map(e => ({ label: String(e.label).trim(), value: String(e.value).trim() }));
+        if (extras.length > 0) item.extraInfo = extras;
+        const fs = normalizeScheduleObj(r.fullSchedule);
+        if (Object.keys(fs).length > 0) item.fullSchedule = fs;
+        return item;
+      });
+    });
+
+    return {
+      office: cleanOffice,
+      classroom: cleanClassroom,
+      officeOrder: oKeys,
+      classroomOrder: cKeys,
+      bellConfig: JSON.parse(JSON.stringify(bellConfig)),
+      updatedAt: nowIso
+    };
+  }
+
+  function buildCleanSecretsPayload(nowIso) {
+    const cleanSecrets = {};
+    const cKeys = getOrderedKeys(allRoomsData, classroomOrder);
+    cKeys.forEach(bldg => {
+      const bMap = classroomSecrets[bldg] || {};
+      const validIds = new Set((allRoomsData[bldg] || []).map(r => String(r.id)));
+      const outMap = {};
+      Object.keys(bMap).forEach(rid => {
+        if (!validIds.has(String(rid))) return;
+        const ip = String((bMap[rid] && bMap[rid].ip) || '').trim();
+        const mac = String((bMap[rid] && bMap[rid].mac) || '').trim();
+        if (ip || mac) outMap[String(rid)] = { ip, mac };
+      });
+      if (Object.keys(outMap).length > 0) cleanSecrets[bldg] = outMap;
+    });
+    return { classroomSecrets: cleanSecrets, updatedAt: nowIso };
+  }
+
+  function splitTitleAndSubject(dept, homeroomClass) {
+    const hr = String(homeroomClass || '').trim();
+    const d = String(dept || '').trim();
+    if (hr) return { title: '導師', subject: '' };
+    if (!d) return { title: '', subject: '' };
+    if (/(主任|組長|幹事|秘書|護理師|佐理員|守衛|協行|輔導老師|導師)/.test(d)) {
+      return { title: d, subject: '' };
+    }
+    return { title: '', subject: d };
+  }
+
+  function buildPrivateExportPayload(nowIso) {
+    const oKeys = getOrderedKeys(allOfficeData, officeOrder);
+    const tExtraLabels = [];
+    oKeys.forEach(off => {
+      (allOfficeData[off] || []).forEach(s => {
+        toArray(s.extraInfo).forEach(e => {
+          const lbl = String((e && e.label) || '').trim();
+          if (lbl && !tExtraLabels.includes(lbl)) tExtraLabels.push(lbl);
+        });
+      });
+    });
+    const tHeaders = ['處室', '座位編號', '姓名', '班級', '職稱', '科別', '分機', ...tExtraLabels];
+    const tRows = [];
+    oKeys.forEach(off => {
+      (allOfficeData[off] || []).forEach(s => {
+        const sp = splitTitleAndSubject(s.dept, s.homeroomClass);
+        const exMap = {};
+        toArray(s.extraInfo).forEach(e => { if (e && e.label) exMap[String(e.label).trim()] = String(e.value || '').trim(); });
+        tRows.push([
+          off,
+          String(s.id || ''),
+          String(s.name || ''),
+          String(s.homeroomClass || ''),
+          sp.title,
+          sp.subject,
+          String(s.ext || ''),
+          ...tExtraLabels.map(lbl => exMap[lbl] || '')
+        ]);
+      });
+    });
+
+    const cKeys = getOrderedKeys(allRoomsData, classroomOrder);
+    const cExtraLabels = [];
+    cKeys.forEach(bldg => {
+      (allRoomsData[bldg] || []).forEach(r => {
+        toArray(r.extraInfo).forEach(e => {
+          const lbl = String((e && e.label) || '').trim();
+          const up = lbl.toUpperCase();
+          if (lbl && up !== 'IP' && !up.includes('MAC') && !cExtraLabels.includes(lbl)) cExtraLabels.push(lbl);
+        });
+      });
+    });
+    const cHeaders = ['棟別', '位置編號', '班級名稱', '彈性擴充資訊', '導師姓名', '分機號碼', 'IP', 'MAC 位址', ...cExtraLabels];
+    const cRows = [];
+    cKeys.forEach(bldg => {
+      (allRoomsData[bldg] || []).forEach(r => {
+        const sec = getRoomSecret(bldg, r.id);
+        const exMap = {};
+        toArray(r.extraInfo).forEach(e => { if (e && e.label) exMap[String(e.label).trim()] = String(e.value || '').trim(); });
+        cRows.push([
+          bldg,
+          String(r.id || ''),
+          String(r.className || ''),
+          String(r.note || ''),
+          String(r.teacher || ''),
+          String(r.ext || ''),
+          sec.ip || '',
+          sec.mac || '',
+          ...cExtraLabels.map(lbl => exMap[lbl] || '')
+        ]);
+      });
+    });
+
+    return {
+      teachers: { headers: tHeaders, rows: tRows },
+      classrooms: { headers: cHeaders, rows: cRows },
+      updatedAt: nowIso
+    };
+  }
+
+  async function createSnapshotInFirebase(label) {
+    if (!db || !isAdminAuthorized) return;
+    try {
+      const [pubSnap, secSnap] = await Promise.all([
+        db.ref('public_campus').once('value'),
+        db.ref('private_campus').once('value')
+      ]);
+      const pubVal = pubSnap.val();
+      if (!pubVal) return;
+
+      const snapKey = `snap_${Date.now()}`;
+      const payload = {
+        createdAt: new Date().toISOString(),
+        label: String(label || '自動備份快照'),
+        by: (auth.currentUser && auth.currentUser.email) ? auth.currentUser.email : '',
+        public_campus: pubVal,
+        private_campus: secSnap.val() || { classroomSecrets: {} }
+      };
+      await db.ref(`private_backups/${snapKey}`).set(payload);
+
+      // 僅保留最新 5 份快照，自動清理較舊版本
+      const allSnap = await db.ref('private_backups').once('value');
+      const allObj = allSnap.val() || {};
+      const keys = Object.keys(allObj).sort();
+      if (keys.length > 5) {
+        const toDelete = keys.slice(0, keys.length - 5);
+        const delUpdates = {};
+        toDelete.forEach(k => { delUpdates[`private_backups/${k}`] = null; });
+        await db.ref().update(delUpdates);
+      }
+    } catch (e) {
+      console.warn('建立快照略過:', e);
+    }
+  }
+
+  async function saveAllToFirebase(reasonText = '已儲存變更', autoSnapshot = false) {
+    if (!db || !isAdminAuthorized) {
+      showToast('⚠️ 尚未登入授權管理員帳號', 'warn');
+      return false;
+    }
+    try {
+      if (autoSnapshot) {
+        await createSnapshotInFirebase(reasonText);
+      }
+      const nowIso = new Date().toISOString();
+      const publicPayload = buildCleanPublicPayload(nowIso);
+      const privatePayload = buildCleanSecretsPayload(nowIso);
+      const exportPayload = buildPrivateExportPayload(nowIso);
+
+      const updates = {
+        public_campus: publicPayload,
+        private_campus: privatePayload,
+        private_export: exportPayload
+      };
+      await db.ref().update(updates);
+
+      // 更新記憶體與 localStorage 快取
+      allOfficeData = normalizeGroupMap(publicPayload.office);
+      allRoomsData = normalizeGroupMap(publicPayload.classroom);
+      officeOrder = toArray(publicPayload.officeOrder);
+      classroomOrder = toArray(publicPayload.classroomOrder);
+      classroomSecrets = privatePayload.classroomSecrets || {};
+      applyBellConfig(publicPayload.bellConfig);
+      safeStorageSet(LOCAL_STORAGE_KEY, JSON.stringify(publicPayload));
+
+      refreshTeachersDatalist();
+      applyDynamicStatus();
+      buildTabs();
+
+      const oNames = getOrderedKeys(allOfficeData, officeOrder);
+      if (!currentOffice || !allOfficeData[currentOffice]) currentOffice = oNames[0] || '';
+      if (currentOffice) renderOffice(currentOffice);
+
+      const fNames = getOrderedKeys(allRoomsData, classroomOrder);
+      if (!currentFloor || !allRoomsData[currentFloor]) currentFloor = fNames[0] || '';
+      if (currentFloor) renderFloor(currentFloor);
+
+      showToast(`✅ ${reasonText}`, 'success');
+      return true;
+    } catch (err) {
+      console.error('儲存至 Firebase 失敗:', err);
+      showModal('❌ 儲存失敗', `無法寫入 Firebase 資料庫：${err.message || err}\n\n請確認已在 Firebase 控制台發佈新版「規則 (Rules)」。`);
+      return false;
+    }
+  }
+
+  // ==========================================
+  // 1. 全欄位卡片編輯器（新增 / 編輯 / 刪除 / 雙向連動 / 一鍵互換）
+  // ==========================================
+  function switchEditorTab(tabName) {
+    const isBasic = (tabName === 'basic');
+    document.getElementById('edPanelBasic').style.display = isBasic ? 'block' : 'none';
+    document.getElementById('edPanelSchedule').style.display = isBasic ? 'none' : 'block';
+    document.getElementById('edTabBasicBtn').classList.toggle('active', isBasic);
+    document.getElementById('edTabSchedBtn').classList.toggle('active', !isBasic);
+  }
+
+  function addEditorExtraRow(label = '', value = '') {
+    const container = document.getElementById('edExtraContainer');
+    const hint = document.getElementById('edExtraEmptyHint');
+    if (hint) hint.style.display = 'none';
+    const row = document.createElement('div');
+    row.className = 'extra-row';
+    row.innerHTML = `
+      <input type="text" class="adm-input ed-extra-label" placeholder="欄位標題（例：設備備註）" value="${escapeHtml(label)}">
+      <input type="text" class="adm-input ed-extra-value" placeholder="欄位內容" value="${escapeHtml(value)}">
+      <button type="button" class="adm-btn sm danger" onclick="removeEditorExtraRow(this)" title="刪除此欄位">✕</button>`;
+    container.appendChild(row);
+  }
+
+  function removeEditorExtraRow(btn) {
+    const row = btn.closest('.extra-row');
+    if (row) row.remove();
+    const container = document.getElementById('edExtraContainer');
+    const hint = document.getElementById('edExtraEmptyHint');
+    if (hint) hint.style.display = container.children.length === 0 ? 'block' : 'none';
+  }
+
+  function renderScheduleEditorGrid(fullSchedule, type) {
+    const tbody = document.getElementById('edSchedTbody');
+    const hint = document.getElementById('edSchedHint');
+    if (hint) {
+      hint.innerHTML = (type === 'office')
+        ? '格式範例：<code>818歷史</code> 或 <code>923數學</code>（開頭填班級代號，儲存時將自動連動更新對應班級課表）'
+        : '格式範例：<code>數學 (王綉婷)</code> 或 <code>班級活動 (鄭郁純)</code>（括號內填授課教師姓名，儲存時將自動連動更新該師課表）';
+    }
+    const ph = (type === 'office') ? '例：818歷史' : '例：數學 (王綉婷)';
+    const fs = normalizeScheduleObj(fullSchedule);
+    let html = '';
+    for (let p = 1; p <= 8; p++) {
+      html += `<tr><td class="period-col">第${p}節</td>`;
+      for (let d = 1; d <= 5; d++) {
+        const val = (fs[String(d)] && fs[String(d)][String(p)]) ? fs[String(d)][String(p)] : '';
+        html += `<td><input type="text" id="edSched-${d}-${p}" value="${escapeHtml(val)}" placeholder="${ph}"></td>`;
+      }
+      html += '</tr>';
+    }
+    tbody.innerHTML = html;
+  }
+
+  function readScheduleEditorGrid() {
+    const out = {};
+    for (let d = 1; d <= 5; d++) {
+      const dayMap = {};
+      for (let p = 1; p <= 8; p++) {
+        const el = document.getElementById(`edSched-${d}-${p}`);
+        const val = el ? el.value.trim() : '';
+        if (val) dayMap[String(p)] = val;
+      }
+      if (Object.keys(dayMap).length > 0) out[String(d)] = dayMap;
+    }
+    return out;
+  }
+
+  function openNewCardEditor(type, groupName, suggestedId) {
+    openCardEditor(type, groupName, suggestedId, true);
+  }
+
+  function openCardEditor(type, groupName, cardId, isNew = false) {
+    if (!isAdminAuthorized) return;
+    currentEditCtx = { type, group: groupName, id: String(cardId), isNew };
+    switchEditorTab('basic');
+    toggleSwapPanel(false);
+
+    const fieldsEl = document.getElementById('edBasicFields');
+    const secretSec = document.getElementById('edSecretSection');
+    const extraContainer = document.getElementById('edExtraContainer');
+    const extraHint = document.getElementById('edExtraEmptyHint');
+    extraContainer.innerHTML = '';
+
+    document.getElementById('edBtnSwap').style.display = isNew ? 'none' : 'inline-flex';
+    document.getElementById('edBtnDelete').style.display = isNew ? 'none' : 'inline-flex';
+
+    if (type === 'office') {
+      const seats = allOfficeData[groupName] || [];
+      const item = isNew
+        ? { id: String(cardId), name: '', dept: '', ext: '', homeroomClass: '', extraInfo: [], fullSchedule: {} }
+        : (seats.find(s => String(s.id) === String(cardId)) || { id: String(cardId), name: '', dept: '', ext: '', homeroomClass: '', extraInfo: [], fullSchedule: {} });
+
+      document.getElementById('cardEditorTitle').innerText = isNew
+        ? `➕ 新增辦公室座位（${groupName}）`
+        : `✏️ 編輯座位：${groupName} ${item.id}${item.name ? ' — ' + item.name : '（空位）'}`;
+      secretSec.style.display = 'none';
+
+      const oKeys = getOrderedKeys(allOfficeData, officeOrder);
+      const groupOpts = oKeys.map(k => `<option value="${escapeHtml(k)}" ${k === groupName ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('');
+
+      fieldsEl.innerHTML = `
+        <div class="adm-field">
+          <label class="adm-label" for="edOffGroup">所屬處室分頁</label>
+          <select id="edOffGroup" class="adm-select">${groupOpts}</select>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="edOffId">座位編號 <small>格式：欄-列（如 1-5）</small></label>
+          <input type="text" id="edOffId" class="adm-input mono" value="${escapeHtml(item.id)}" placeholder="例：1-5">
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="edOffName">教師 / 人員姓名 <small>留空即為空位</small></label>
+          <input type="text" id="edOffName" class="adm-input" value="${escapeHtml(item.name || '')}" placeholder="例：王綉婷（或填 電腦桌 / 無座位）">
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="edOffExt">分機號碼</label>
+          <input type="text" id="edOffExt" class="adm-input mono" value="${escapeHtml(item.ext || '')}" placeholder="例：5280">
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="edOffDept">職稱 / 科別</label>
+          <input type="text" id="edOffDept" class="adm-input" value="${escapeHtml(item.dept || '')}" placeholder="例：資訊組長、體育、數學">
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="edOffHomeroom">導師對應班級 <small>自動雙向連動班級卡片</small></label>
+          <input type="text" id="edOffHomeroom" class="adm-input mono" value="${escapeHtml(item.homeroomClass || '')}" placeholder="例：923（非導師留空）">
+        </div>`;
+
+      const extras = toArray(item.extraInfo);
+      extras.forEach(e => addEditorExtraRow(e.label, e.value));
+      extraHint.style.display = extras.length === 0 ? 'block' : 'none';
+      renderScheduleEditorGrid(item.fullSchedule, 'office');
+    } else {
+      const rooms = allRoomsData[groupName] || [];
+      const item = isNew
+        ? { id: String(cardId), className: '', teacher: '', ext: '', note: '', extraInfo: [], fullSchedule: {} }
+        : (rooms.find(r => String(r.id) === String(cardId)) || { id: String(cardId), className: '', teacher: '', ext: '', note: '', extraInfo: [], fullSchedule: {} });
+
+      document.getElementById('cardEditorTitle').innerText = isNew
+        ? `➕ 新增校園教室（${groupName}）`
+        : `✏️ 編輯教室：${groupName} ${item.id}${item.className ? ' — ' + item.className : '（空教室）'}`;
+      secretSec.style.display = 'block';
+
+      const cKeys = getOrderedKeys(allRoomsData, classroomOrder);
+      const groupOpts = cKeys.map(k => `<option value="${escapeHtml(k)}" ${k === groupName ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('');
+
+      fieldsEl.innerHTML = `
+        <div class="adm-field">
+          <label class="adm-label" for="edClsGroup">所屬大樓棟別</label>
+          <select id="edClsGroup" class="adm-select">${groupOpts}</select>
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="edClsId">位置編號 <small>格式：樓層-序號（如 3-1）</small></label>
+          <input type="text" id="edClsId" class="adm-input mono" value="${escapeHtml(item.id)}" placeholder="例：3-1">
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="edClsName">班級 / 教室名稱 <small>留空即為空教室</small></label>
+          <input type="text" id="edClsName" class="adm-input" value="${escapeHtml(item.className || '')}" placeholder="例：923 或 生科教室1">
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="edClsNote">頂部位置代號 / 備註</label>
+          <input type="text" id="edClsNote" class="adm-input mono" value="${escapeHtml(item.note || '')}" placeholder="例：F4-1、C1-1">
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="edClsTeacher">導師姓名 <small>自動雙向連動辦公室卡片</small></label>
+          <input type="text" id="edClsTeacher" class="adm-input" list="allTeachersDatalist" value="${escapeHtml(item.teacher || '')}" placeholder="選擇或輸入導師姓名">
+        </div>
+        <div class="adm-field">
+          <label class="adm-label" for="edClsExt">教室分機號碼</label>
+          <input type="text" id="edClsExt" class="adm-input mono" value="${escapeHtml(item.ext || '')}" placeholder="例：6101">
+        </div>`;
+
+      const sec = isNew ? { ip: '', mac: '' } : getRoomSecret(groupName, item.id);
+      document.getElementById('edClsIp').value = sec.ip || '';
+      document.getElementById('edClsMac').value = sec.mac || '';
+
+      const extras = toArray(item.extraInfo).filter(e => {
+        const up = String((e && e.label) || '').toUpperCase();
+        return up !== 'IP' && !up.includes('MAC');
+      });
+      extras.forEach(e => addEditorExtraRow(e.label, e.value));
+      extraHint.style.display = extras.length === 0 ? 'block' : 'none';
+      renderScheduleEditorGrid(item.fullSchedule, 'class');
+    }
+
+    document.getElementById('cardEditorModal').classList.add('open');
+  }
+
+  function findRoomByClassName(clsName) {
+    const target = String(clsName || '').trim();
+    if (!target) return null;
+    for (const bldg of getOrderedKeys(allRoomsData, classroomOrder)) {
+      const found = (allRoomsData[bldg] || []).find(r => String(r.className || '').trim() === target);
+      if (found) return { bldg, room: found };
+    }
+    return null;
+  }
+
+  function findSeatByTeacherName(tName) {
+    const target = String(tName || '').trim();
+    if (!target) return null;
+    for (const off of getOrderedKeys(allOfficeData, officeOrder)) {
+      const found = (allOfficeData[off] || []).find(s => String(s.name || '').trim() === target);
+      if (found) return { office: off, seat: found };
+    }
+    return null;
+  }
+
+  function syncTeacherScheduleToClasses(teacherName, oldTeacherName, oldSched, newSched) {
+    const prevName = String(oldTeacherName || '').trim();
+    const curName = String(teacherName || '').trim();
+
+    // 1. 先清除舊老師原本寫在各班級的對應節次
+    if (prevName) {
+      const oldFs = normalizeScheduleObj(oldSched);
+      for (let d = 1; d <= 5; d++) {
+        const dm = oldFs[String(d)];
+        if (!dm) continue;
+        for (let p = 1; p <= 8; p++) {
+          const val = dm[String(p)];
+          if (!val) continue;
+          const m = val.match(/^([a-zA-Z0-9]+)(.*)$/);
+          if (!m) continue;
+          const hit = findRoomByClassName(m[1]);
+          if (hit && hit.room.fullSchedule && hit.room.fullSchedule[String(d)]) {
+            const existing = String(hit.room.fullSchedule[String(d)][String(p)] || '');
+            if (existing.includes(`(${prevName})`)) {
+              delete hit.room.fullSchedule[String(d)][String(p)];
+            }
+          }
+        }
+      }
+    }
+
+    // 2. 寫入新課表到各班級
+    if (curName) {
+      const newFs = normalizeScheduleObj(newSched);
+      for (let d = 1; d <= 5; d++) {
+        const dm = newFs[String(d)];
+        if (!dm) continue;
+        for (let p = 1; p <= 8; p++) {
+          const val = dm[String(p)];
+          if (!val) continue;
+          const m = val.match(/^([a-zA-Z0-9]+)(.*)$/);
+          if (!m) continue;
+          const clsCode = m[1].trim();
+          const subj = (m[2] || '').trim() || '課程';
+          const hit = findRoomByClassName(clsCode);
+          if (hit) {
+            if (!hit.room.fullSchedule) hit.room.fullSchedule = {};
+            if (!hit.room.fullSchedule[String(d)]) hit.room.fullSchedule[String(d)] = {};
+            hit.room.fullSchedule[String(d)][String(p)] = `${subj} (${curName})`;
+          }
+        }
+      }
+    }
+  }
+
+  function syncClassScheduleToTeachers(className, oldClassName, oldSched, newSched) {
+    const prevCls = String(oldClassName || '').trim();
+    const curCls = String(className || '').trim();
+
+    if (prevCls) {
+      const oldFs = normalizeScheduleObj(oldSched);
+      for (let d = 1; d <= 5; d++) {
+        const dm = oldFs[String(d)];
+        if (!dm) continue;
+        for (let p = 1; p <= 8; p++) {
+          const val = dm[String(p)];
+          if (!val) continue;
+          const tm = val.match(/\((.*?)\)/);
+          if (!tm || !tm[1]) continue;
+          const hit = findSeatByTeacherName(tm[1].trim());
+          if (hit && hit.seat.fullSchedule && hit.seat.fullSchedule[String(d)]) {
+            const existing = String(hit.seat.fullSchedule[String(d)][String(p)] || '');
+            if (existing.startsWith(prevCls)) {
+              delete hit.seat.fullSchedule[String(d)][String(p)];
+            }
+          }
+        }
+      }
+    }
+
+    if (curCls) {
+      const newFs = normalizeScheduleObj(newSched);
+      for (let d = 1; d <= 5; d++) {
+        const dm = newFs[String(d)];
+        if (!dm) continue;
+        for (let p = 1; p <= 8; p++) {
+          const val = dm[String(p)];
+          if (!val) continue;
+          const tm = val.match(/\((.*?)\)/);
+          if (!tm || !tm[1]) continue;
+          const tName = tm[1].trim();
+          const subj = val.replace(/\s*\(.*?\)\s*/g, '').trim();
+          const hit = findSeatByTeacherName(tName);
+          if (hit) {
+            if (!hit.seat.fullSchedule) hit.seat.fullSchedule = {};
+            if (!hit.seat.fullSchedule[String(d)]) hit.seat.fullSchedule[String(d)] = {};
+            hit.seat.fullSchedule[String(d)][String(p)] = `${curCls}${subj}`;
+          }
+        }
+      }
+    }
+  }
+
+  async function saveEditingCard() {
+    if (!currentEditCtx || !isAdminAuthorized) return;
+    const { type, group: origGroup, id: origId, isNew } = currentEditCtx;
+
+    // 蒐集動態欄位
+    const extraInfo = [];
+    document.querySelectorAll('#edExtraContainer .extra-row').forEach(row => {
+      const lbl = row.querySelector('.ed-extra-label').value.trim();
+      const val = row.querySelector('.ed-extra-value').value.trim();
+      if (lbl && val) extraInfo.push({ label: lbl, value: val });
+    });
+    const newSchedule = readScheduleEditorGrid();
+
+    if (type === 'office') {
+      const newGroup = document.getElementById('edOffGroup').value;
+      const newId = document.getElementById('edOffId').value.trim();
+      const newName = document.getElementById('edOffName').value.trim();
+      const newExt = document.getElementById('edOffExt').value.trim();
+      const newDept = document.getElementById('edOffDept').value.trim();
+      const newHr = document.getElementById('edOffHomeroom').value.trim();
+
+      if (!isValidFirebaseKey(newId) || !/^\d+-\d+$/.test(newId)) {
+        showModal('格式提醒', '座位編號請使用「欄-列」數字格式（例如：1-1、2-5）。');
+        return;
+      }
+
+      const targetList = allOfficeData[newGroup] || [];
+      const conflict = targetList.find(s => String(s.id) === newId && !(newGroup === origGroup && String(s.id) === origId && !isNew));
+      if (conflict) {
+        showModal('編號重複', `「${newGroup}」中已經存在座位編號 ${newId}（${conflict.name || '空位'}），請改用其他編號或使用「🔄 一鍵互換」。`);
+        return;
+      }
+
+      let oldItem = null;
+      if (!isNew && allOfficeData[origGroup]) {
+        const idx = allOfficeData[origGroup].findIndex(s => String(s.id) === origId);
+        if (idx > -1) {
+          oldItem = allOfficeData[origGroup][idx];
+          allOfficeData[origGroup].splice(idx, 1);
+        }
+      }
+
+      const updatedSeat = {
+        id: newId,
+        name: newName,
+        dept: newDept || (newHr ? newHr : ''),
+        ext: newExt,
+        homeroomClass: newHr,
+        extraInfo,
+        fullSchedule: newSchedule
+      };
+      if (!allOfficeData[newGroup]) allOfficeData[newGroup] = [];
+      allOfficeData[newGroup].push(updatedSeat);
+
+      // 雙向同步導師與班級綁定
+      const oldHr = oldItem ? String(oldItem.homeroomClass || '').trim() : '';
+      const oldName = oldItem ? String(oldItem.name || '').trim() : '';
+      if (oldHr && oldHr !== newHr) {
+        const oldRoomHit = findRoomByClassName(oldHr);
+        if (oldRoomHit && oldRoomHit.room.teacher === oldName) oldRoomHit.room.teacher = '';
+      }
+      if (newHr && newName) {
+        // 清除他位原本掛同班導師的綁定
+        for (const off of getOrderedKeys(allOfficeData, officeOrder)) {
+          (allOfficeData[off] || []).forEach(s => {
+            if (s !== updatedSeat && String(s.homeroomClass || '').trim() === newHr) s.homeroomClass = '';
+          });
+        }
+        const newRoomHit = findRoomByClassName(newHr);
+        if (newRoomHit) newRoomHit.room.teacher = newName;
+      }
+
+      // 雙向同步教師課表到班級課表
+      syncTeacherScheduleToClasses(newName, oldName, oldItem ? oldItem.fullSchedule : null, newSchedule);
+
+      currentOffice = newGroup;
+      closeAdminModal('cardEditorModal');
+      await saveAllToFirebase(`已儲存座位 ${newGroup} ${newId}${newName ? '（' + newName + '）' : ''}`);
+    } else {
+      const newGroup = document.getElementById('edClsGroup').value;
+      const newId = document.getElementById('edClsId').value.trim();
+      const newName = document.getElementById('edClsName').value.trim();
+      const newNote = document.getElementById('edClsNote').value.trim();
+      const newTeacher = document.getElementById('edClsTeacher').value.trim();
+      const newExt = document.getElementById('edClsExt').value.trim();
+      const newIp = document.getElementById('edClsIp').value.trim();
+      const newMac = document.getElementById('edClsMac').value.trim();
+
+      if (!isValidFirebaseKey(newId) || !/^\d+-\d+$/.test(newId)) {
+        showModal('格式提醒', '位置編號請使用「樓層-序號」數字格式（例如：3-1、4-2）。');
+        return;
+      }
+
+      const targetList = allRoomsData[newGroup] || [];
+      const conflict = targetList.find(r => String(r.id) === newId && !(newGroup === origGroup && String(r.id) === origId && !isNew));
+      if (conflict) {
+        showModal('編號重複', `「${newGroup}」中已經存在位置編號 ${newId}（${conflict.className || '空教室'}），請改用其他編號或使用「🔄 一鍵互換」。`);
+        return;
+      }
+
+      let oldItem = null;
+      if (!isNew && allRoomsData[origGroup]) {
+        const idx = allRoomsData[origGroup].findIndex(r => String(r.id) === origId);
+        if (idx > -1) {
+          oldItem = allRoomsData[origGroup][idx];
+          allRoomsData[origGroup].splice(idx, 1);
+        }
+        // 若移動位置或搬棟，先移除舊機密鍵
+        if ((origGroup !== newGroup || origId !== newId) && classroomSecrets[origGroup]) {
+          delete classroomSecrets[origGroup][origId];
+        }
+      }
+
+      const updatedRoom = {
+        id: newId,
+        className: newName,
+        teacher: newTeacher,
+        ext: newExt,
+        note: newNote,
+        extraInfo,
+        fullSchedule: newSchedule
+      };
+      if (!allRoomsData[newGroup]) allRoomsData[newGroup] = [];
+      allRoomsData[newGroup].push(updatedRoom);
+
+      // 寫入機密 IP / MAC 節點
+      if (!classroomSecrets[newGroup]) classroomSecrets[newGroup] = {};
+      if (newIp || newMac) {
+        classroomSecrets[newGroup][newId] = { ip: newIp, mac: newMac };
+      } else {
+        delete classroomSecrets[newGroup][newId];
+      }
+
+      // 雙向同步導師與辦公室卡片
+      const oldTeacher = oldItem ? String(oldItem.teacher || '').trim() : '';
+      const oldClsName = oldItem ? String(oldItem.className || '').trim() : '';
+      if (oldTeacher && (oldTeacher !== newTeacher || oldClsName !== newName)) {
+        const prevSeat = findSeatByTeacherName(oldTeacher);
+        if (prevSeat && prevSeat.seat.homeroomClass === oldClsName) prevSeat.seat.homeroomClass = '';
+      }
+      if (newTeacher && newName) {
+        const newSeat = findSeatByTeacherName(newTeacher);
+        if (newSeat) {
+          newSeat.seat.homeroomClass = newName;
+          if (!newSeat.seat.dept || newSeat.seat.dept === oldClsName) newSeat.seat.dept = newName;
+        }
+      }
+
+      // 雙向同步班級課表到老師課表
+      syncClassScheduleToTeachers(newName, oldClsName, oldItem ? oldItem.fullSchedule : null, newSchedule);
+
+      currentFloor = newGroup;
+      closeAdminModal('cardEditorModal');
+      await saveAllToFirebase(`已儲存教室 ${newGroup} ${newId}${newName ? '（' + newName + '）' : ''}`);
+    }
+  }
+
+  async function deleteEditingCard() {
+    if (!currentEditCtx || currentEditCtx.isNew) return;
+    const { type, group, id } = currentEditCtx;
+    const label = (type === 'office') ? `辦公室座位 ${group} ${id}` : `教室 ${group} ${id}`;
+    const ok = await showConfirm('🗑️ 確認刪除卡片', `確定要永久刪除「${label}」嗎？\n（若只是人員離職或空出，建議清空姓名保留空位即可）`, '確認刪除', true);
+    if (!ok) return;
+
+    if (type === 'office') {
+      const idx = (allOfficeData[group] || []).findIndex(s => String(s.id) === id);
+      if (idx > -1) {
+        const removed = allOfficeData[group][idx];
+        if (removed.homeroomClass) {
+          const rmHit = findRoomByClassName(removed.homeroomClass);
+          if (rmHit && rmHit.room.teacher === removed.name) rmHit.room.teacher = '';
+        }
+        allOfficeData[group].splice(idx, 1);
+      }
+    } else {
+      const idx = (allRoomsData[group] || []).findIndex(r => String(r.id) === id);
+      if (idx > -1) {
+        const removed = allRoomsData[group][idx];
+        if (removed.teacher) {
+          const stHit = findSeatByTeacherName(removed.teacher);
+          if (stHit && stHit.seat.homeroomClass === removed.className) stHit.seat.homeroomClass = '';
+        }
+        allRoomsData[group].splice(idx, 1);
+      }
+      if (classroomSecrets[group]) delete classroomSecrets[group][id];
+    }
+
+    closeAdminModal('cardEditorModal');
+    await saveAllToFirebase(`已刪除 ${label}`);
+  }
+
+  // 一鍵互換座位／教室
+  function toggleSwapPanel(forceState) {
+    const panel = document.getElementById('edSwapPanel');
+    if (!panel) return;
+    const next = (typeof forceState === 'boolean') ? forceState : !panel.classList.contains('open');
+    panel.classList.toggle('open', next);
+    if (!next || !currentEditCtx) return;
+
+    const isOff = (currentEditCtx.type === 'office');
+    document.getElementById('edSwapTitle').innerText = isOff ? '🔄 與其他辦公室座位一鍵對調' : '🔄 與其他教室一鍵對調';
+    document.getElementById('edSwapKeepSecretWrap').style.display = isOff ? 'none' : 'block';
+
+    const gSel = document.getElementById('edSwapGroup');
+    const keys = isOff ? getOrderedKeys(allOfficeData, officeOrder) : getOrderedKeys(allRoomsData, classroomOrder);
+    gSel.innerHTML = keys.map(k => `<option value="${escapeHtml(k)}" ${k === currentEditCtx.group ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('');
+    populateSwapTargets();
+  }
+
+  function populateSwapTargets() {
+    if (!currentEditCtx) return;
+    const isOff = (currentEditCtx.type === 'office');
+    const targetGroup = document.getElementById('edSwapGroup').value;
+    const tSel = document.getElementById('edSwapTarget');
+    const list = isOff ? (allOfficeData[targetGroup] || []) : (allRoomsData[targetGroup] || []);
+
+    const opts = list
+      .filter(item => !(targetGroup === currentEditCtx.group && String(item.id) === currentEditCtx.id))
+      .map(item => {
+        const title = isOff ? (item.name || '空位') : (item.className || '空教室');
+        return `<option value="${escapeHtml(item.id)}">${escapeHtml(item.id)} — ${escapeHtml(title)}</option>`;
+      });
+
+    tSel.innerHTML = opts.length > 0 ? opts.join('') : '<option value="">（此分頁無其他可互換卡片）</option>';
+  }
+
+  async function executeCardSwap() {
+    if (!currentEditCtx || currentEditCtx.isNew) return;
+    const isOff = (currentEditCtx.type === 'office');
+    const srcGroup = currentEditCtx.group;
+    const srcId = currentEditCtx.id;
+    const dstGroup = document.getElementById('edSwapGroup').value;
+    const dstId = document.getElementById('edSwapTarget').value;
+    if (!dstGroup || !dstId) {
+      showToast('⚠️ 請選擇要互換的目標卡片', 'warn');
+      return;
+    }
+
+    if (isOff) {
+      const a = (allOfficeData[srcGroup] || []).find(s => String(s.id) === srcId);
+      const b = (allOfficeData[dstGroup] || []).find(s => String(s.id) === dstId);
+      if (!a || !b) return;
+      ['name', 'dept', 'homeroomClass', 'ext', 'extraInfo', 'fullSchedule'].forEach(k => {
+        const tmp = a[k]; a[k] = b[k]; b[k] = tmp;
+      });
+      closeAdminModal('cardEditorModal');
+      await saveAllToFirebase(`已互換座位：${srcGroup} ${srcId} ⇄ ${dstGroup} ${dstId}`);
+    } else {
+      const a = (allRoomsData[srcGroup] || []).find(r => String(r.id) === srcId);
+      const b = (allRoomsData[dstGroup] || []).find(r => String(r.id) === dstId);
+      if (!a || !b) return;
+      ['className', 'teacher', 'ext', 'extraInfo', 'fullSchedule'].forEach(k => {
+        const tmp = a[k]; a[k] = b[k]; b[k] = tmp;
+      });
+      const keepSecret = document.getElementById('edSwapKeepSecret').checked;
+      if (!keepSecret) {
+        const secA = getRoomSecret(srcGroup, srcId);
+        const secB = getRoomSecret(dstGroup, dstId);
+        if (!classroomSecrets[srcGroup]) classroomSecrets[srcGroup] = {};
+        if (!classroomSecrets[dstGroup]) classroomSecrets[dstGroup] = {};
+        if (secB.ip || secB.mac) classroomSecrets[srcGroup][srcId] = secB; else delete classroomSecrets[srcGroup][srcId];
+        if (secA.ip || secA.mac) classroomSecrets[dstGroup][dstId] = secA; else delete classroomSecrets[dstGroup][dstId];
+      }
+      closeAdminModal('cardEditorModal');
+      await saveAllToFirebase(`已互換教室：${srcGroup} ${srcId} ⇄ ${dstGroup} ${dstId}`);
+    }
+  }
+
+  // ==========================================
+  // 2. 雙軌 Excel 批次匯入（STC 全校配課 / 教師或班級總表）
+  // ==========================================
+  function openImportModal() {
+    if (!isAdminAuthorized) return;
+    pendingImportPayload = null;
+    document.getElementById('excelFileInput').value = '';
+    document.getElementById('importPreviewArea').style.display = 'none';
+    document.getElementById('btnConfirmImport').disabled = true;
+    switchImportTrack('stc');
+    document.getElementById('importModal').classList.add('open');
+  }
+
+  function switchImportTrack(track) {
+    currentImportTrack = track;
+    pendingImportPayload = null;
+    document.getElementById('excelFileInput').value = '';
+    document.getElementById('importPreviewArea').style.display = 'none';
+    document.getElementById('btnConfirmImport').disabled = true;
+    document.getElementById('impTabStcBtn').classList.toggle('active', track === 'stc');
+    document.getElementById('impTabMasterBtn').classList.toggle('active', track === 'master');
+    document.getElementById('impDescStc').style.display = (track === 'stc') ? 'block' : 'none';
+    document.getElementById('impDescMaster').style.display = (track === 'master') ? 'block' : 'none';
+  }
+
+  function handleExcelFileDrop(e) {
+    e.preventDefault();
+    document.getElementById('excelDropZone').classList.remove('dragover');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) processExcelImportFile(file);
+  }
+
+  function handleExcelFileSelected(e) {
+    const file = e.target && e.target.files && e.target.files[0];
+    if (file) processExcelImportFile(file);
+  }
+
+  function processExcelImportFile(file) {
+    if (typeof XLSX === 'undefined') {
+      showToast('⚠️ Excel 解析套件尚未載入', 'warn');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+        if (currentImportTrack === 'stc') {
+          parseStcWorkbook(wb, file.name);
+        } else {
+          parseMasterWorkbook(wb, file.name);
+        }
+      } catch (err) {
+        showModal('Excel 解析失敗', `無法讀取「${file.name}」：${err.message || err}`);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function parseStcWorkbook(wb, fileName) {
+    const targetSheetName = wb.SheetNames.includes('STC全校配課') ? 'STC全校配課' : wb.SheetNames[0];
+    const ws = wb.Sheets[targetSheetName];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    if (rows.length < 2) {
+      showModal('檔案內容空白', `工作表「${targetSheetName}」沒有足夠的資料列。`);
+      return;
+    }
+
+    const header = rows[0].map(h => String(h || '').trim());
+    const findCol = (kws) => header.findIndex(h => kws.some(kw => h.includes(kw)));
+    const iWeek = findCol(['週次', '星期']);
+    const iPeriod = findCol(['節次', '節數']);
+    const iGrade = findCol(['年級']);
+    const iClass = findCol(['班級']);
+    const iTeacher = findCol(['教師姓名', '授課教師', '教師', '姓名']);
+    const iSubject = findCol(['校訂課程名稱', '課程名稱', '科目名稱', '科目']);
+
+    if (iWeek === -1 || iPeriod === -1 || iTeacher === -1 || iClass === -1) {
+      showModal('欄位名稱不符', `在工作表「${targetSheetName}」中找不到必要的 STC 配課欄位。\n需要包含：週次、節次、班級、教師姓名、校訂課程名稱（或科目）。`);
+      return;
+    }
+
+    const weekMap = { '一': '1', '二': '2', '三': '3', '四': '4', '五': '5', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5' };
+    const periodMap = { '一': '1', '二': '2', '三': '3', '四': '4', '五': '5', '六': '6', '七': '7', '八': '8' };
+    const gradeMap = { '七': '7', '八': '8', '九': '9', '7': '7', '8': '8', '9': '9' };
+
+    const teacherSchedules = {};
+    const classSchedules = {};
+    let totalEntries = 0;
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const teacher = String(r[iTeacher] || '').trim();
+      if (!teacher) continue;
+
+      const rawW = String(r[iWeek] || '').replace(/星期|週/g, '').trim();
+      const dayNum = weekMap[rawW] || '';
+      const rawP = String(r[iPeriod] || '').replace(/第|節/g, '').trim();
+      const periodNum = periodMap[rawP] || (rawP.match(/\d+/) ? rawP.match(/\d+/)[0] : '');
+      if (!dayNum || !periodNum) continue;
+
+      const rawCls = String(r[iClass] || '').trim();
+      let formattedClass = '';
+      if (/^[789]\d{2}$/.test(rawCls)) {
+        formattedClass = rawCls;
+      } else {
+        const rawG = iGrade >= 0 ? String(r[iGrade] || '').replace(/年級/g, '').trim() : '';
+        const gNum = gradeMap[rawG] || (rawG.match(/\d/) ? rawG.match(/\d/)[0] : '');
+        let cDigits = rawCls.replace(/[^0-9]/g, '');
+        if (cDigits.length === 1) cDigits = '0' + cDigits;
+        formattedClass = gNum ? `${gNum}${cDigits}` : (rawCls || cDigits);
+      }
+
+      const subject = iSubject >= 0 ? String(r[iSubject] || '').trim() : '';
+      if (!formattedClass) continue;
+
+      if (!teacherSchedules[teacher]) teacherSchedules[teacher] = {};
+      if (!teacherSchedules[teacher][dayNum]) teacherSchedules[teacher][dayNum] = {};
+      teacherSchedules[teacher][dayNum][periodNum] = `${formattedClass}${subject}`;
+
+      if (!classSchedules[formattedClass]) classSchedules[formattedClass] = {};
+      if (!classSchedules[formattedClass][dayNum]) classSchedules[formattedClass][dayNum] = {};
+      classSchedules[formattedClass][dayNum][periodNum] = subject ? `${subject} (${teacher})` : `(${teacher})`;
+      totalEntries++;
+    }
+
+    // 比對校內現有教師與班級名單，提前找出錯字或漏建項目
+    const knownTeachers = new Set();
+    getOrderedKeys(allOfficeData, officeOrder).forEach(off => {
+      (allOfficeData[off] || []).forEach(s => { if (s.name) knownTeachers.add(s.name.trim()); });
+    });
+    const knownClasses = new Set();
+    getOrderedKeys(allRoomsData, classroomOrder).forEach(bldg => {
+      (allRoomsData[bldg] || []).forEach(r => { if (r.className) knownClasses.add(r.className.trim()); });
+    });
+
+    const parsedTeachers = Object.keys(teacherSchedules);
+    const parsedClasses = Object.keys(classSchedules);
+    const unmatchedTeachers = parsedTeachers.filter(t => !knownTeachers.has(t));
+    const unmatchedClasses = parsedClasses.filter(c => !knownClasses.has(c));
+
+    pendingImportPayload = { type: 'stc', fileName, teacherSchedules, classSchedules, totalEntries };
+
+    const preview = document.getElementById('importPreviewArea');
+    preview.innerHTML = `
+      <div style="font-weight:800; color:#6ee7b7; margin-bottom:6px;">📄 解析完成：${escapeHtml(fileName)}（工作表：${escapeHtml(targetSheetName)}）</div>
+      <div>• 共解析 <strong>${totalEntries}</strong> 筆排課明細</div>
+      <div>• 對應到 <strong>${parsedTeachers.length - unmatchedTeachers.length} / ${parsedTeachers.length}</strong> 位校內教師座位</div>
+      <div>• 對應到 <strong>${parsedClasses.length - unmatchedClasses.length} / ${parsedClasses.length}</strong> 間校內班級教室</div>
+      ${(unmatchedTeachers.length > 0 || unmatchedClasses.length > 0) ? `
+        <div class="import-warn-list">
+          ${unmatchedTeachers.length > 0 ? `<div>⚠️ <strong>課表中有以下 ${unmatchedTeachers.length} 位教師未出現在目前辦公室座位表</strong>（可能是兼課、未配置或異體字）：<br>${escapeHtml(unmatchedTeachers.join('、'))}</div>` : ''}
+          ${unmatchedClasses.length > 0 ? `<div style="margin-top:6px;">⚠️ <strong>以下 ${unmatchedClasses.length} 個班級未出現在目前大樓教室表</strong>：<br>${escapeHtml(unmatchedClasses.join('、'))}</div>` : ''}
+        </div>` : '<div style="color:#a7f3d0; margin-top:6px;">✨ 全部教師與班級皆 100% 精準對應！</div>'}`;
+    preview.style.display = 'block';
+    document.getElementById('btnConfirmImport').disabled = (totalEntries === 0);
+  }
+
+  function parseMasterWorkbook(wb, fileName) {
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    if (rows.length < 2) {
+      showModal('檔案內容空白', '此 Excel 檔案沒有資料列。');
+      return;
+    }
+
+    const headers = rows[0].map(h => String(h || '').trim());
+    const isTeacherSheet = headers.includes('處室') && (headers.includes('座位編號') || headers.includes('姓名'));
+    const isClassSheet = headers.includes('棟別') && headers.includes('班級名稱');
+
+    if (!isTeacherSheet && !isClassSheet) {
+      showModal('無法辨識總表格式', '請上傳由本系統匯出的「全校教師總表（含 處室、座位編號、姓名）」或「全校班級總表（含 棟別、班級名稱）」Excel 檔案。');
+      return;
+    }
+
+    const preview = document.getElementById('importPreviewArea');
+    if (isTeacherSheet) {
+      const idx = (k) => headers.indexOf(k);
+      const iOff = idx('處室'), iId = idx('座位編號'), iName = idx('姓名'), iHr = idx('班級'), iTitle = idx('職稱'), iSubj = idx('科別'), iExt = idx('分機');
+      const stdIdx = new Set([iOff, iId, iName, iHr, iTitle, iSubj, iExt]);
+
+      // 保留既有教師課表
+      const oldSchedByName = {};
+      getOrderedKeys(allOfficeData, officeOrder).forEach(off => {
+        (allOfficeData[off] || []).forEach(s => {
+          if (s.name && s.fullSchedule) oldSchedByName[s.name.trim()] = normalizeScheduleObj(s.fullSchedule);
+        });
+      });
+
+      const newOffice = {};
+      const newOrder = [];
+      let totalSeats = 0, emptyCount = 0;
+
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const off = String(r[iOff] || '').trim();
+        const sid = String(r[iId] || '').trim();
+        if (!off || !sid || !isValidFirebaseKey(off) || !isValidFirebaseKey(sid)) continue;
+        if (!newOffice[off]) { newOffice[off] = []; newOrder.push(off); }
+
+        const name = iName >= 0 ? String(r[iName] || '').trim() : '';
+        const hr = iHr >= 0 ? String(r[iHr] || '').trim() : '';
+        const title = iTitle >= 0 ? String(r[iTitle] || '').trim() : '';
+        const subj = iSubj >= 0 ? String(r[iSubj] || '').trim() : '';
+        const ext = iExt >= 0 ? String(r[iExt] || '').trim() : '';
+        const dept = hr ? hr : (title || subj);
+
+        const extraInfo = [];
+        headers.forEach((h, colIdx) => {
+          if (stdIdx.has(colIdx) || !h) return;
+          const v = String(r[colIdx] || '').trim();
+          if (v) extraInfo.push({ label: h, value: v });
+        });
+
+        const item = { id: sid, name, dept, ext, homeroomClass: hr, extraInfo };
+        if (name && oldSchedByName[name]) item.fullSchedule = oldSchedByName[name];
+        newOffice[off].push(item);
+        totalSeats++;
+        if (!name) emptyCount++;
+      }
+
+      pendingImportPayload = { type: 'master_teachers', fileName, newOffice, newOrder };
+      preview.innerHTML = `
+        <div style="font-weight:800; color:#6ee7b7; margin-bottom:6px;">🏢 已辨識為「全校教師總表」：${escapeHtml(fileName)}</div>
+        <div>• 偵測到 <strong>${newOrder.length}</strong> 個處室分頁，共 <strong>${totalSeats}</strong> 張座位卡片（其中空位 ${emptyCount} 張）</div>
+        <div>• 已自動保留現有教師課表，並將同步更新班級導師對應</div>`;
+      preview.style.display = 'block';
+      document.getElementById('btnConfirmImport').disabled = (totalSeats === 0);
+    } else {
+      const findIdx = (kws) => headers.findIndex(h => kws.some(kw => h === kw || h.includes(kw)));
+      const iBldg = findIdx(['棟別']), iId = findIdx(['位置編號']), iCls = findIdx(['班級名稱']), iNote = findIdx(['彈性擴充資訊', '位置代號', '備註']),
+            iTeacher = findIdx(['導師姓名', '導師']), iExt = findIdx(['分機號碼', '分機']),
+            iIp = headers.findIndex(h => h.toUpperCase() === 'IP' || h.toUpperCase().includes('IP')),
+            iMac = headers.findIndex(h => h.toUpperCase().includes('MAC'));
+      const stdIdx = new Set([iBldg, iId, iCls, iNote, iTeacher, iExt, iIp, iMac]);
+
+      // 保留既有班級課表
+      const oldSchedByClass = {};
+      getOrderedKeys(allRoomsData, classroomOrder).forEach(bldg => {
+        (allRoomsData[bldg] || []).forEach(r => {
+          if (r.className && r.fullSchedule) oldSchedByClass[r.className.trim()] = normalizeScheduleObj(r.fullSchedule);
+        });
+      });
+
+      const newRooms = {};
+      const newOrder = [];
+      const newSecrets = {};
+      const floorCounters = {};
+      let totalRooms = 0, secretIpCount = 0, secretMacCount = 0;
+
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const bldg = String(r[iBldg] || '').trim();
+        if (!bldg || !isValidFirebaseKey(bldg)) continue;
+        if (!newRooms[bldg]) { newRooms[bldg] = []; newOrder.push(bldg); floorCounters[bldg] = {}; }
+
+        const clsName = iCls >= 0 ? String(r[iCls] || '').trim() : '';
+        const note = iNote >= 0 ? String(r[iNote] || '').trim() : '';
+        const teacher = iTeacher >= 0 ? String(r[iTeacher] || '').trim() : '';
+        const ext = iExt >= 0 ? String(r[iExt] || '').trim() : '';
+        const ip = iIp >= 0 ? String(r[iIp] || '').trim() : '';
+        const mac = iMac >= 0 ? String(r[iMac] || '').trim() : '';
+
+        let rid = iId >= 0 ? String(r[iId] || '').trim() : '';
+        if (!rid || !/^\d+-\d+$/.test(rid)) {
+          // 舊格式無位置編號時，從 note（如 F4-1）自動推算樓層並依序編號
+          const fm = note.match(/[A-Za-z](\d+)-/);
+          const flNum = fm ? parseInt(fm[1], 10) : 1;
+          floorCounters[bldg][flNum] = (floorCounters[bldg][flNum] || 0) + 1;
+          rid = `${flNum}-${floorCounters[bldg][flNum]}`;
+        }
+
+        const extraInfo = [];
+        headers.forEach((h, colIdx) => {
+          if (stdIdx.has(colIdx) || !h) return;
+          const v = String(r[colIdx] || '').trim();
+          if (v) extraInfo.push({ label: h, value: v });
+        });
+
+        const item = { id: rid, className: clsName, teacher, ext, note, extraInfo };
+        if (clsName && oldSchedByClass[clsName]) item.fullSchedule = oldSchedByClass[clsName];
+        newRooms[bldg].push(item);
+
+        if (ip || mac) {
+          if (!newSecrets[bldg]) newSecrets[bldg] = {};
+          newSecrets[bldg][rid] = { ip, mac };
+          if (ip) secretIpCount++;
+          if (mac) secretMacCount++;
+        }
+        totalRooms++;
+      }
+
+      pendingImportPayload = { type: 'master_classrooms', fileName, newRooms, newOrder, newSecrets };
+      preview.innerHTML = `
+        <div style="font-weight:800; color:#7dd3fc; margin-bottom:6px;">🏫 已辨識為「全校班級總表」：${escapeHtml(fileName)}</div>
+        <div>• 偵測到 <strong>${newOrder.length}</strong> 棟大樓分頁，共 <strong>${totalRooms}</strong> 間教室卡片</div>
+        <div>• 已安全分流 <strong>${secretIpCount}</strong> 筆機密 IP 與 <strong>${secretMacCount}</strong> 筆 MAC 位址至私密節點（公開節點 0 筆外洩）</div>
+        <div>• 已自動保留各班級既有課表</div>`;
+      preview.style.display = 'block';
+      document.getElementById('btnConfirmImport').disabled = (totalRooms === 0);
+    }
+  }
+
+  async function commitExcelImport() {
+    if (!pendingImportPayload || !isAdminAuthorized) return;
+    const p = pendingImportPayload;
+    const btn = document.getElementById('btnConfirmImport');
+    btn.disabled = true;
+    btn.innerText = '⏳ 備份快照並寫入中...';
+
+    try {
+      if (p.type === 'stc') {
+        getOrderedKeys(allOfficeData, officeOrder).forEach(off => {
+          (allOfficeData[off] || []).forEach(s => {
+            const nm = String(s.name || '').trim();
+            if (nm && p.teacherSchedules[nm]) s.fullSchedule = p.teacherSchedules[nm];
+            else delete s.fullSchedule;
+          });
+        });
+        getOrderedKeys(allRoomsData, classroomOrder).forEach(bldg => {
+          (allRoomsData[bldg] || []).forEach(r => {
+            const cn = String(r.className || '').trim();
+            if (cn && p.classSchedules[cn]) r.fullSchedule = p.classSchedules[cn];
+            else delete r.fullSchedule;
+          });
+        });
+        closeAdminModal('importModal');
+        await saveAllToFirebase(`已批次匯入配課（${p.fileName}，共 ${p.totalEntries} 節）`, true);
+      } else if (p.type === 'master_teachers') {
+        allOfficeData = p.newOffice;
+        officeOrder = p.newOrder;
+        // 同步更新班級導師
+        const hrTeacherByClass = {};
+        officeOrder.forEach(off => {
+          (allOfficeData[off] || []).forEach(s => {
+            if (s.homeroomClass && s.name) hrTeacherByClass[s.homeroomClass] = s.name;
+          });
+        });
+        getOrderedKeys(allRoomsData, classroomOrder).forEach(bldg => {
+          (allRoomsData[bldg] || []).forEach(r => {
+            if (r.className && hrTeacherByClass[r.className]) r.teacher = hrTeacherByClass[r.className];
+          });
+        });
+        closeAdminModal('importModal');
+        await saveAllToFirebase(`已批次匯入全校教師總表（${p.fileName}）`, true);
+      } else if (p.type === 'master_classrooms') {
+        allRoomsData = p.newRooms;
+        classroomOrder = p.newOrder;
+        classroomSecrets = p.newSecrets;
+        closeAdminModal('importModal');
+        await saveAllToFirebase(`已批次匯入全校班級總表（${p.fileName}）`, true);
+      }
+    } finally {
+      btn.innerText = '✅ 確認覆寫並同步';
+      pendingImportPayload = null;
+    }
+  }
+
+  // ==========================================
+  // 3. 分頁管理（新增 / 更名 / 排序 / 刪除）
+  // ==========================================
+  function openTabManagerModal() {
+    if (!isAdminAuthorized) return;
+    switchTabManagerType(currentActiveView === 'class' ? 'class' : 'office');
+    document.getElementById('tabManagerModal').classList.add('open');
+  }
+
+  function switchTabManagerType(type) {
+    tmCurrentType = type;
+    document.getElementById('tmTabOfficeBtn').classList.toggle('active', type === 'office');
+    document.getElementById('tmTabClassBtn').classList.toggle('active', type === 'class');
+    const keys = (type === 'office') ? getOrderedKeys(allOfficeData, officeOrder) : getOrderedKeys(allRoomsData, classroomOrder);
+    const dataMap = (type === 'office') ? allOfficeData : allRoomsData;
+    tmDraftTabs = keys.map(k => ({ origName: k, name: k, count: (dataMap[k] || []).length, isNew: false }));
+    document.getElementById('tmNewTabName').value = '';
+    renderTabManagerList();
+  }
+
+  function renderTabManagerList() {
+    const container = document.getElementById('tmTabList');
+    if (tmDraftTabs.length === 0) {
+      container.innerHTML = '<div style="font-size:0.84rem; color:#94a3b8; padding:12px 0;">目前無任何分頁，請從上方新增。</div>';
+      return;
+    }
+    container.innerHTML = tmDraftTabs.map((t, idx) => `
+      <div class="adm-list-item">
+        <div style="display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0;">
+          <span style="color:#64748b; font-weight:800; width:24px; text-align:center;">${idx + 1}</span>
+          <input type="text" class="adm-input" style="max-width:260px; padding:5px 9px;" value="${escapeHtml(t.name)}" onchange="renameTabInManager(${idx}, this.value)">
+          <span style="font-size:0.76rem; color:#94a3b8; white-space:nowrap;">${t.count} 張卡片</span>
+        </div>
+        <div class="admin-footer-group">
+          <button type="button" class="adm-btn sm" ${idx === 0 ? 'disabled' : ''} onclick="moveTabInManager(${idx}, -1)" title="上移">▲</button>
+          <button type="button" class="adm-btn sm" ${idx === tmDraftTabs.length - 1 ? 'disabled' : ''} onclick="moveTabInManager(${idx}, 1)" title="下移">▼</button>
+          <button type="button" class="adm-btn sm danger" onclick="deleteTabInManager(${idx})" title="刪除此分頁">🗑️</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function moveTabInManager(idx, delta) {
+    const nextIdx = idx + delta;
+    if (nextIdx < 0 || nextIdx >= tmDraftTabs.length) return;
+    const tmp = tmDraftTabs[idx];
+    tmDraftTabs[idx] = tmDraftTabs[nextIdx];
+    tmDraftTabs[nextIdx] = tmp;
+    renderTabManagerList();
+  }
+
+  function renameTabInManager(idx, newVal) {
+    const clean = String(newVal || '').trim();
+    if (!isValidFirebaseKey(clean)) {
+      showToast('⚠️ 分頁名稱不可為空或包含 . # $ [ ] /', 'warn');
+      renderTabManagerList();
+      return;
+    }
+    if (tmDraftTabs.some((t, i) => i !== idx && t.name === clean)) {
+      showToast(`⚠️ 分頁名稱「${clean}」重複`, 'warn');
+      renderTabManagerList();
+      return;
+    }
+    tmDraftTabs[idx].name = clean;
+  }
+
+  async function deleteTabInManager(idx) {
+    const t = tmDraftTabs[idx];
+    if (!t) return;
+    const ok = await showConfirm('🗑️ 刪除分頁確認', `確定要刪除「${t.name}」分頁（內含 ${t.count} 張卡片）嗎？`, '確認移除', true);
+    if (!ok) return;
+    tmDraftTabs.splice(idx, 1);
+    renderTabManagerList();
+  }
+
+  function addNewTabInManager() {
+    const input = document.getElementById('tmNewTabName');
+    const name = input.value.trim();
+    if (!isValidFirebaseKey(name)) {
+      showToast('⚠️ 請輸入有效的分頁名稱（不可包含 . # $ [ ] /）', 'warn');
+      return;
+    }
+    if (tmDraftTabs.some(t => t.name === name)) {
+      showToast(`⚠️ 分頁「${name}」已存在`, 'warn');
+      return;
+    }
+    tmDraftTabs.push({ origName: null, name, count: 1, isNew: true });
+    input.value = '';
+    renderTabManagerList();
+  }
+
+  async function saveTabManagerChanges() {
+    if (tmDraftTabs.length === 0) {
+      showModal('無法儲存', '至少需保留 1 個分頁。');
+      return;
+    }
+    if (tmCurrentType === 'office') {
+      const nextOffice = {};
+      const nextOrder = [];
+      tmDraftTabs.forEach(t => {
+        nextOrder.push(t.name);
+        if (t.isNew) {
+          nextOffice[t.name] = [{ id: '1-1', name: '', dept: '', ext: '', homeroomClass: '', extraInfo: [] }];
+        } else {
+          nextOffice[t.name] = allOfficeData[t.origName] || [];
+        }
+      });
+      allOfficeData = nextOffice;
+      officeOrder = nextOrder;
+      if (!allOfficeData[currentOffice]) currentOffice = nextOrder[0] || '';
+    } else {
+      const nextRooms = {};
+      const nextOrder = [];
+      const nextSecrets = {};
+      tmDraftTabs.forEach(t => {
+        nextOrder.push(t.name);
+        if (t.isNew) {
+          nextRooms[t.name] = [{ id: '1-1', className: '', teacher: '', ext: '', note: '', extraInfo: [] }];
+        } else {
+          nextRooms[t.name] = allRoomsData[t.origName] || [];
+          if (classroomSecrets[t.origName]) nextSecrets[t.name] = classroomSecrets[t.origName];
+        }
+      });
+      allRoomsData = nextRooms;
+      classroomOrder = nextOrder;
+      classroomSecrets = nextSecrets;
+      if (!allRoomsData[currentFloor]) currentFloor = nextOrder[0] || '';
+    }
+    closeAdminModal('tabManagerModal');
+    await saveAllToFirebase(`已更新${tmCurrentType === 'office' ? '辦公室處室' : '大樓棟別'}分頁設定`, true);
+  }
+
+  // ==========================================
+  // 4. 校園作息與鐘聲時間設定
+  // ==========================================
+  function openBellModal() {
+    if (!isAdminAuthorized) return;
+    document.getElementById('bellHomeroomEnabled').checked = bellConfig.homeroomEnabled;
+    document.getElementById('bellHomeroomStart').value = bellConfig.homeroomStart || '12:00';
+    document.getElementById('bellHomeroomEnd').value = bellConfig.homeroomEnd || '13:05';
+    renderBellPeriodsEditor(bellConfig.periods);
+    document.getElementById('bellModal').classList.add('open');
+  }
+
+  function renderBellPeriodsEditor(periods) {
+    const container = document.getElementById('bellPeriodsContainer');
+    container.innerHTML = periods.map((p, idx) => `
+      <div class="adm-list-item bell-period-row" style="gap:8px;">
+        <span style="font-weight:800; color:#fcd34d; width:56px; flex-shrink:0;">第 ${idx + 1} 節</span>
+        <input type="time" class="adm-input mono bell-p-start" value="${escapeHtml(p.start)}" style="flex:1;">
+        <span style="color:#64748b;">～</span>
+        <input type="time" class="adm-input mono bell-p-end" value="${escapeHtml(p.end)}" style="flex:1;">
+        <button type="button" class="adm-btn sm danger" onclick="removeBellPeriodRow(this)" title="刪除此節">✕</button>
+      </div>`).join('');
+  }
+
+  function addBellPeriodRow() {
+    const rows = Array.from(document.querySelectorAll('#bellPeriodsContainer .bell-period-row')).map((row, idx) => ({
+      period: idx + 1,
+      start: row.querySelector('.bell-p-start').value || '08:00',
+      end: row.querySelector('.bell-p-end').value || '08:45'
+    }));
+    rows.push({ period: rows.length + 1, start: '17:00', end: '17:45' });
+    renderBellPeriodsEditor(rows);
+  }
+
+  function removeBellPeriodRow(btn) {
+    const row = btn.closest('.bell-period-row');
+    if (row) row.remove();
+    document.querySelectorAll('#bellPeriodsContainer .bell-period-row').forEach((r, idx) => {
+      const sp = r.querySelector('span');
+      if (sp) sp.textContent = `第 ${idx + 1} 節`;
+    });
+  }
+
+  function resetDefaultBellModal() {
+    document.getElementById('bellHomeroomEnabled').checked = DEFAULT_BELL_CONFIG.homeroomEnabled;
+    document.getElementById('bellHomeroomStart').value = DEFAULT_BELL_CONFIG.homeroomStart;
+    document.getElementById('bellHomeroomEnd').value = DEFAULT_BELL_CONFIG.homeroomEnd;
+    renderBellPeriodsEditor(DEFAULT_BELL_CONFIG.periods);
+    showToast('已帶入預設作息，請點擊儲存生效', 'info');
+  }
+
+  async function saveBellSettings() {
+    const periods = [];
+    document.querySelectorAll('#bellPeriodsContainer .bell-period-row').forEach((row, idx) => {
+      const start = row.querySelector('.bell-p-start').value.trim();
+      const end = row.querySelector('.bell-p-end').value.trim();
+      if (start && end) periods.push({ period: idx + 1, start, end });
+    });
+    if (periods.length === 0) {
+      showModal('設定錯誤', '至少需設定 1 個上課節次。');
+      return;
+    }
+    applyBellConfig({
+      homeroomEnabled: document.getElementById('bellHomeroomEnabled').checked,
+      homeroomStart: document.getElementById('bellHomeroomStart').value || '12:00',
+      homeroomEnd: document.getElementById('bellHomeroomEnd').value || '13:05',
+      periods
+    });
+    closeAdminModal('bellModal');
+    await saveAllToFirebase('已更新校園作息時間設定並即時套用');
+  }
+
+  // ==========================================
+  // 5. 雲端快照還原與本機完整 JSON 備份
+  // ==========================================
+  function openBackupModal() {
+    if (!isAdminAuthorized) return;
+    document.getElementById('backupModal').classList.add('open');
+    loadSnapshotsList();
+  }
+
+  async function loadSnapshotsList() {
+    const container = document.getElementById('snapshotListContainer');
+    container.innerHTML = '<div style="font-size:0.84rem; color:#94a3b8; padding:12px 0;">⏳ 讀取雲端快照中...</div>';
+    try {
+      const snap = await db.ref('private_backups').once('value');
+      cachedSnapshots = snap.val() || {};
+      const keys = Object.keys(cachedSnapshots).sort().reverse();
+      if (keys.length === 0) {
+        container.innerHTML = '<div style="font-size:0.84rem; color:#64748b; padding:12px 0;">目前尚無雲端快照，點擊右上方「📸 立即建立快照」即可留存還原點。</div>';
+        return;
+      }
+      container.innerHTML = keys.map(k => {
+        const s = cachedSnapshots[k];
+        const dt = s.createdAt ? new Date(s.createdAt).toLocaleString('zh-TW') : k;
+        return `
+          <div class="adm-list-item">
+            <div class="adm-list-meta">
+              <span class="adm-list-title">${escapeHtml(s.label || '自動備份快照')}</span>
+              <span class="adm-list-sub">🕒 ${escapeHtml(dt)}${s.by ? ' ・ 👤 ' + escapeHtml(s.by) : ''}</span>
+            </div>
+            <div class="admin-footer-group">
+              <button type="button" class="adm-btn sm warn" onclick="restoreSnapshotById('${escapeJsStr(k)}')">⏪ 還原</button>
+              <button type="button" class="adm-btn sm danger" onclick="deleteSnapshotById('${escapeJsStr(k)}')">🗑️</button>
+            </div>
+          </div>`;
+      }).join('');
+    } catch (err) {
+      container.innerHTML = `<div style="font-size:0.84rem; color:#fda4af;">❌ 讀取快照失敗：${escapeHtml(err.message || err)}</div>`;
+    }
+  }
+
+  async function createManualSnapshot() {
+    const label = `手動備份快照（${new Date().toLocaleString('zh-TW')}）`;
+    await createSnapshotInFirebase(label);
+    showToast('📸 已建立雲端快照', 'success');
+    loadSnapshotsList();
+  }
+
+  async function restoreSnapshotById(snapKey) {
+    const snap = cachedSnapshots[snapKey];
+    if (!snap || !snap.public_campus) return;
+    const ok = await showConfirm('⏪ 確認還原快照', `確定要將全校資料庫還原至：\n「${snap.label || snapKey}」嗎？\n\n（還原前系統會自動將目前狀態另存一份快照以防反悔）`, '確認還原', true);
+    if (!ok) return;
+
+    allOfficeData = normalizeGroupMap(snap.public_campus.office);
+    allRoomsData = normalizeGroupMap(snap.public_campus.classroom);
+    officeOrder = toArray(snap.public_campus.officeOrder);
+    classroomOrder = toArray(snap.public_campus.classroomOrder);
+    if (snap.public_campus.bellConfig) applyBellConfig(snap.public_campus.bellConfig);
+    classroomSecrets = (snap.private_campus && snap.private_campus.classroomSecrets) ? snap.private_campus.classroomSecrets : {};
+
+    closeAdminModal('backupModal');
+    await saveAllToFirebase(`已還原快照：${snap.label || snapKey}`, true);
+  }
+
+  async function deleteSnapshotById(snapKey) {
+    const ok = await showConfirm('🗑️ 刪除快照', '確定要刪除此雲端快照嗎？', '確認刪除', true);
+    if (!ok) return;
+    await db.ref(`private_backups/${snapKey}`).remove();
+    showToast('已刪除該快照', 'info');
+    loadSnapshotsList();
+  }
+
+  function downloadFullJsonBackup() {
+    if (!isAdminAuthorized) return;
+    const nowIso = new Date().toISOString();
+    const fullBackup = {
+      public_campus: buildCleanPublicPayload(nowIso),
+      private_campus: buildCleanSecretsPayload(nowIso),
+      private_export: buildPrivateExportPayload(nowIso)
+    };
+    const blob = new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `豐東國中_完整資料庫備份_${getTodayCompact()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('📥 已下載完整 JSON 備份檔', 'success');
+  }
+
+  function handleJsonRestoreSelected(event) {
+    const file = event.target && event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function(ev) {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        const pub = parsed.public_campus || parsed;
+        if (!pub || !pub.office || !pub.classroom) {
+          showModal('JSON 格式無效', '檔案中找不到有效的 public_campus（office / classroom）資料結構。');
+          return;
+        }
+        const ok = await showConfirm('📤 確認從本機 JSON 還原', `確定要使用「${file.name}」覆寫整座資料庫嗎？\n\n（系統會自動先備份目前資料庫至雲端快照，且自動確保 IP／MAC 鎖定於機密節點）`, '確認還原', true);
+        if (!ok) return;
+
+        allOfficeData = normalizeGroupMap(pub.office);
+        allRoomsData = normalizeGroupMap(pub.classroom);
+        officeOrder = toArray(pub.officeOrder);
+        classroomOrder = toArray(pub.classroomOrder);
+        if (pub.bellConfig) applyBellConfig(pub.bellConfig);
+
+        if (parsed.private_campus && parsed.private_campus.classroomSecrets) {
+          classroomSecrets = parsed.private_campus.classroomSecrets;
+        } else {
+          // 相容舊版匯出檔：自動將公開 extraInfo 裡的 IP 或 private_export 中的 IP/MAC 收進機密節點
+          classroomSecrets = {};
+          getOrderedKeys(allRoomsData, classroomOrder).forEach(bldg => {
+            (allRoomsData[bldg] || []).forEach(r => {
+              toArray(r.extraInfo).forEach(e => {
+                const lbl = String((e && e.label) || '').toUpperCase();
+                if (lbl === 'IP' || lbl.includes('MAC')) {
+                  if (!classroomSecrets[bldg]) classroomSecrets[bldg] = {};
+                  if (!classroomSecrets[bldg][r.id]) classroomSecrets[bldg][r.id] = { ip: '', mac: '' };
+                  if (lbl === 'IP') classroomSecrets[bldg][r.id].ip = String(e.value || '').trim();
+                  if (lbl.includes('MAC')) classroomSecrets[bldg][r.id].mac = String(e.value || '').trim();
+                }
+              });
+            });
+          });
+        }
+
+        closeAdminModal('backupModal');
+        await saveAllToFirebase(`已從本機 JSON 還原（${file.name}）`, true);
+      } catch (err) {
+        showModal('JSON 讀取失敗', `解析檔案時發生錯誤：${err.message || err}`);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
 </script>
 </body>
 </html>
