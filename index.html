@@ -1370,6 +1370,156 @@
     }
 
     /* ==========================================
+       組合 A：頂部黏性同步水平捲軸 + 左右懸浮大箭頭 + 拖曳平移
+       ========================================== */
+    .hscroll-top-bar {
+      display: none;
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+      background: rgba(11, 18, 30, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 12px;
+      padding: 6px 12px 7px;
+      margin-bottom: 10px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+    }
+    .hscroll-top-bar.visible { display: block; }
+    #classroomView .hscroll-top-bar {
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .hscroll-top-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+      user-select: none;
+    }
+    .hscroll-top-label { color: #6ee7b7; }
+    #classroomView .hscroll-top-label { color: #7dd3fc; }
+    .hscroll-top-scroller {
+      overflow-x: auto;
+      overflow-y: hidden;
+      height: 14px;
+      border-radius: 999px;
+    }
+    .hscroll-top-scroller::-webkit-scrollbar { height: 10px; }
+    .hscroll-top-scroller::-webkit-scrollbar-track {
+      background: rgba(30, 41, 59, 0.85);
+      border-radius: 999px;
+    }
+    .hscroll-top-scroller::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      border-radius: 999px;
+      border: 2px solid rgba(15, 23, 42, 0.9);
+    }
+    #classroomView .hscroll-top-scroller::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+
+    .map-stage {
+      position: relative;
+      width: 100%;
+    }
+    .map-pan-viewport.can-pan { cursor: grab; }
+    .map-pan-viewport.is-panning {
+      cursor: grabbing !important;
+      user-select: none;
+    }
+    .map-pan-viewport.is-panning * {
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .map-arrows-layer {
+      position: sticky;
+      top: 50vh;
+      z-index: 24;
+      height: 0;
+      pointer-events: none;
+    }
+    .map-nav-arrow {
+      position: absolute;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 66px;
+      border-radius: 14px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(11, 20, 32, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #d1fae5;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), 0 0 16px rgba(16, 185, 129, 0.22);
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .map-nav-arrow:hover {
+      background: linear-gradient(135deg, #059669, #34d399);
+      color: #042f2e;
+      border-color: #a7f3d0;
+      transform: translateY(-50%) scale(1.06);
+    }
+    #classroomView .map-nav-arrow {
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #e0f2fe;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), 0 0 16px rgba(56, 189, 248, 0.24);
+    }
+    #classroomView .map-nav-arrow:hover {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #082f49;
+      border-color: #bae6fd;
+    }
+    .map-nav-arrow.left { left: 6px; }
+    .map-nav-arrow.right { right: 6px; }
+    .map-nav-arrow.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%) scale(0.88);
+    }
+
+    .map-edge-fade {
+      position: absolute;
+      top: 0;
+      bottom: 12px;
+      width: 30px;
+      pointer-events: none;
+      z-index: 18;
+      transition: opacity 0.2s ease;
+    }
+    .map-edge-fade.left {
+      left: 0;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.78), transparent);
+    }
+    .map-edge-fade.right {
+      right: 0;
+      background: linear-gradient(270deg, rgba(15, 23, 42, 0.78), transparent);
+    }
+    .map-edge-fade.is-hidden { opacity: 0; }
+
+    @media (max-width: 768px) {
+      .map-nav-arrow {
+        width: 36px;
+        height: 54px;
+        font-size: 1.65rem;
+      }
+      .hscroll-top-tip { display: none; }
+    }
+
+    /* ==========================================
        課表背面：Yahoo 輪播切換與當節高亮設計
        ========================================== */
     .schedule-header {
@@ -1766,7 +1916,26 @@
       <div id="officeFilterHint" class="filter-status-hint"></div>
     </div>
 
-    <div id="officeMap" class="row g-2 px-1" style="flex-wrap: nowrap; overflow-x: auto; padding-bottom: 14px;"></div>
+    <!-- 辦公室頂部黏性同步水平捲軸（僅於欄位超出螢幕寬度時自動顯示） -->
+    <div id="officeTopScrollBar" class="hscroll-top-bar">
+      <div class="hscroll-top-head">
+        <span class="hscroll-top-label">↔ 頂部同步水平捲軸</span>
+        <span class="hscroll-top-tip">可拖拉此軸、按住座位區左右平移、Shift＋滾輪橫移，或點兩側箭頭逐欄移動</span>
+      </div>
+      <div id="officeTopScroller" class="hscroll-top-scroller">
+        <div id="officeTopSpacer" style="height: 1px;"></div>
+      </div>
+    </div>
+
+    <div id="officeMapStage" class="map-stage">
+      <div id="officeFadeLeft" class="map-edge-fade left is-hidden"></div>
+      <div id="officeFadeRight" class="map-edge-fade right is-hidden"></div>
+      <div class="map-arrows-layer">
+        <button type="button" id="officeArrowLeft" class="map-nav-arrow left is-hidden" onclick="scrollMapByOneCard('office', -1)" title="往左移動 1 欄座位">‹</button>
+        <button type="button" id="officeArrowRight" class="map-nav-arrow right is-hidden" onclick="scrollMapByOneCard('office', 1)" title="往右移動 1 欄座位">›</button>
+      </div>
+      <div id="officeMap" class="row g-2 px-1 mx-0 map-pan-viewport" style="flex-wrap: nowrap; overflow-x: auto; padding-bottom: 14px;"></div>
+    </div>
   </div>
 
   <!-- ==========================================
@@ -1809,7 +1978,26 @@
       <div id="classFilterHint" class="filter-status-hint"></div>
     </div>
 
-    <div id="classroomMap" class="d-flex flex-column gap-3 px-1 py-2 w-100" style="overflow-x: auto;"></div>
+    <!-- 班級頂部黏性同步水平捲軸（僅於走廊超出螢幕寬度時自動顯示） -->
+    <div id="classTopScrollBar" class="hscroll-top-bar">
+      <div class="hscroll-top-head">
+        <span class="hscroll-top-label">↔ 頂部同步水平捲軸（全棟各樓層同步橫移）</span>
+        <span class="hscroll-top-tip">可拖拉此軸、按住走廊左右平移、Shift＋滾輪橫移，或點兩側箭頭逐間移動</span>
+      </div>
+      <div id="classTopScroller" class="hscroll-top-scroller">
+        <div id="classTopSpacer" style="height: 1px;"></div>
+      </div>
+    </div>
+
+    <div id="classMapStage" class="map-stage">
+      <div id="classFadeLeft" class="map-edge-fade left is-hidden"></div>
+      <div id="classFadeRight" class="map-edge-fade right is-hidden"></div>
+      <div class="map-arrows-layer">
+        <button type="button" id="classArrowLeft" class="map-nav-arrow left is-hidden" onclick="scrollMapByOneCard('class', -1)" title="往左移動 1 間教室">‹</button>
+        <button type="button" id="classArrowRight" class="map-nav-arrow right is-hidden" onclick="scrollMapByOneCard('class', 1)" title="往右移動 1 間教室">›</button>
+      </div>
+      <div id="classroomMap" class="d-flex flex-column gap-3 px-1 py-2 w-100 map-pan-viewport" style="overflow-x: auto;"></div>
+    </div>
   </div>
 </div>
 
@@ -1865,6 +2053,12 @@
   let isTouchDragging = false;
   let pointerDownX = 0;
   let pointerDownY = 0;
+  let isMapPanDragging = false;
+
+  const mapScrollSyncLocks = {
+    office: { fromTop: false, fromMain: false },
+    class: { fromTop: false, fromMain: false }
+  };
 
   const bellSchedule = [
     { period: 1, start: "08:20", end: "09:05" }, { period: 2, start: "09:15", end: "10:00" },
@@ -2026,6 +2220,7 @@
   }
 
   function toggleCardFlip(cardEl) {
+    if (isMapPanDragging) return;
     if (!cardEl) return;
     cardEl.classList.toggle('flipped');
     updateUnflipButtons();
@@ -2084,8 +2279,8 @@
       if (e.clientX > rect.left + target.clientWidth) return;
     }
 
-    // 忽略上方工具列、搜尋框、分頁標籤、視圖切換、標頭、彈窗與提示
-    if (target.closest('.toolbar-card, .nav-pills, .view-switcher, .app-header, #toastContainer, #appModal')) {
+    // 忽略上方工具列、搜尋框、分頁標籤、視圖切換、標頭、頂部捲軸、左右箭頭、彈窗與提示
+    if (target.closest('.toolbar-card, .nav-pills, .view-switcher, .app-header, .hscroll-top-bar, .map-nav-arrow, #toastContainer, #appModal')) {
       return;
     }
 
@@ -2148,70 +2343,185 @@
   });
 
   // ==========================================
-  // Firebase 初始化與資料載入（支援外部設定檔、備援設定與秒開快取）
+  // 組合 A：頂部黏性同步捲軸 + 單卡步進大箭頭 + 滑鼠拖曳平移
   // ==========================================
-  async function loadExternalFirebaseConfig() {
-    if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.databaseURL) return;
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+  function getMapScrollerRefs(view) {
+    const isOffice = (view === 'office');
+    return {
+      viewport: document.getElementById(isOffice ? 'officeMap' : 'classroomMap'),
+      topBar: document.getElementById(isOffice ? 'officeTopScrollBar' : 'classTopScrollBar'),
+      topScroller: document.getElementById(isOffice ? 'officeTopScroller' : 'classTopScroller'),
+      topSpacer: document.getElementById(isOffice ? 'officeTopSpacer' : 'classTopSpacer'),
+      arrowLeft: document.getElementById(isOffice ? 'officeArrowLeft' : 'classArrowLeft'),
+      arrowRight: document.getElementById(isOffice ? 'officeArrowRight' : 'classArrowRight'),
+      fadeLeft: document.getElementById(isOffice ? 'officeFadeLeft' : 'classFadeLeft'),
+      fadeRight: document.getElementById(isOffice ? 'officeFadeRight' : 'classFadeRight')
+    };
+  }
 
-    try {
-      const res = await fetch('./firebase-config.js', { cache: 'no-store' });
-      if (!res.ok) return;
-      const code = await res.text();
-      // 避免預覽伺服器回傳 HTML 404 頁面時誤執行造成 SyntaxError
-      if (!code || code.trim().startsWith('<')) return;
-      const scriptEl = document.createElement('script');
-      scriptEl.textContent = code;
-      document.head.appendChild(scriptEl);
-    } catch (e) {
-      // 讀取不到外部設定檔時自動改用備援設定
+  /**
+   * 計算「單張卡片（含間距）」的精準水平移動距離
+   */
+  function getSingleCardStep(view) {
+    const { viewport } = getMapScrollerRefs(view);
+    if (!viewport) return 260;
+
+    if (view === 'office') {
+      const cols = viewport.querySelectorAll(':scope > .col');
+      if (cols.length >= 2) {
+        const diff = cols[1].getBoundingClientRect().left - cols[0].getBoundingClientRect().left;
+        if (diff > 40) return Math.round(diff);
+      }
+      if (cols.length === 1) {
+        const rect = cols[0].getBoundingClientRect();
+        const gap = parseFloat(getComputedStyle(viewport).columnGap || getComputedStyle(viewport).gap || '8') || 8;
+        if (rect.width > 40) return Math.round(rect.width + gap);
+      }
+      return 223;
+    } else {
+      const firstRow = viewport.querySelector('.floor-row-wrap .d-flex');
+      const cards = firstRow ? firstRow.querySelectorAll('.seat-card') : viewport.querySelectorAll('.seat-card');
+      if (cards.length >= 2) {
+        const diff = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+        if (diff > 40) return Math.round(diff);
+      }
+      if (cards.length === 1) {
+        const rect = cards[0].getBoundingClientRect();
+        const gap = firstRow ? (parseFloat(getComputedStyle(firstRow).columnGap || getComputedStyle(firstRow).gap || '12') || 12) : 12;
+        if (rect.width > 40) return Math.round(rect.width + gap);
+      }
+      return 272;
     }
   }
 
-  function initFirebase() {
-    if (typeof firebase === 'undefined') {
-      document.getElementById('loadingText').innerHTML = '⚠️ 無法載入 Firebase SDK，請檢查網路連線後重新整理！';
-      document.getElementById('timeDisplay').innerText = 'Firebase SDK 載入失敗';
-      return false;
+  /**
+   * 左右懸浮大箭頭：每按一次平滑移動「一張卡片」的距離
+   */
+  function scrollMapByOneCard(view, dir) {
+    const { viewport } = getMapScrollerRefs(view);
+    if (!viewport) return;
+    const step = getSingleCardStep(view);
+    const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+    const targetLeft = Math.max(0, Math.min(maxScroll, viewport.scrollLeft + dir * step));
+    viewport.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    setTimeout(() => refreshMapScroller(view), 280);
+  }
+
+  /**
+   * 同步頂部黏性捲軸寬度、顯隱左右大箭頭與邊緣漸層
+   */
+  function refreshMapScroller(view) {
+    const refs = getMapScrollerRefs(view);
+    if (!refs.viewport) return;
+
+    const sw = refs.viewport.scrollWidth;
+    const cw = refs.viewport.clientWidth;
+    if (cw === 0) return; // 視圖隱藏時略過
+
+    const maxScroll = Math.max(0, sw - cw);
+    const hasOverflow = maxScroll > 6;
+    const sl = refs.viewport.scrollLeft;
+
+    if (refs.topSpacer) refs.topSpacer.style.width = `${sw}px`;
+    if (refs.topBar) refs.topBar.classList.toggle('visible', hasOverflow);
+    refs.viewport.classList.toggle('can-pan', hasOverflow);
+
+    if (refs.arrowLeft) refs.arrowLeft.classList.toggle('is-hidden', !hasOverflow || sl <= 4);
+    if (refs.arrowRight) refs.arrowRight.classList.toggle('is-hidden', !hasOverflow || sl >= maxScroll - 4);
+    if (refs.fadeLeft) refs.fadeLeft.classList.toggle('is-hidden', !hasOverflow || sl <= 4);
+    if (refs.fadeRight) refs.fadeRight.classList.toggle('is-hidden', !hasOverflow || sl >= maxScroll - 4);
+
+    const lock = mapScrollSyncLocks[view];
+    if (refs.topScroller && lock && !lock.fromTop) {
+      lock.fromMain = true;
+      refs.topScroller.scrollLeft = sl;
+      requestAnimationFrame(() => { lock.fromMain = false; });
+    }
+  }
+
+  /**
+   * 綁定單一視圖的頂部同步捲軸、Shift+滾輪橫移、滑鼠按住左右拖曳平移
+   */
+  function setupHorizontalMapEnhancer(view) {
+    const refs = getMapScrollerRefs(view);
+    if (!refs.viewport || refs.viewport.dataset.panBound === '1') return;
+    refs.viewport.dataset.panBound = '1';
+
+    const lock = mapScrollSyncLocks[view];
+
+    refs.viewport.addEventListener('scroll', () => {
+      refreshMapScroller(view);
+    }, { passive: true });
+
+    if (refs.topScroller) {
+      refs.topScroller.addEventListener('scroll', () => {
+        if (lock.fromMain) return;
+        lock.fromTop = true;
+        refs.viewport.scrollLeft = refs.topScroller.scrollLeft;
+        requestAnimationFrame(() => { lock.fromTop = false; });
+      }, { passive: true });
     }
 
-    const cfg = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.databaseURL && !window.FIREBASE_CONFIG.databaseURL.includes('你的專案ID'))
-      ? window.FIREBASE_CONFIG
-      : FALLBACK_FIREBASE_CONFIG;
-
-    if (!cfg || !cfg.databaseURL) {
-      document.getElementById('loadingText').innerHTML = '⚠️ 尚未設定 <code>firebase-config.js</code>，請先填入您的 Firebase 專案設定後重新整理！';
-      document.getElementById('timeDisplay').innerText = '尚未連線至資料庫';
-      return false;
-    }
-
-    try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(cfg);
+    // Shift + 滾輪直接橫向捲動
+    refs.viewport.addEventListener('wheel', (e) => {
+      if (e.shiftKey && Math.abs(e.deltaY) > 0 && refs.viewport.scrollWidth > refs.viewport.clientWidth + 6) {
+        e.preventDefault();
+        refs.viewport.scrollLeft += e.deltaY * 1.35;
       }
-      db = firebase.database();
-      auth = firebase.auth();
-    } catch (err) {
-      console.error('Firebase 初始化失敗:', err);
-      document.getElementById('loadingText').innerHTML = `❌ Firebase 初始化失敗：${escapeHtml(err.message || err)}`;
-      return false;
-    }
+    }, { passive: false });
 
-    auth.onAuthStateChanged(user => {
-      const bar = document.getElementById('adminBar');
-      const emailEl = document.getElementById('adminEmail');
-      if (user && user.email) {
-        emailEl.innerText = user.email;
-        bar.style.display = 'inline-flex';
-      } else {
-        emailEl.innerText = '';
-        bar.style.display = 'none';
+    // Google 地圖手感：滑鼠按住左右拖曳平移（移動超過 6px 才啟動，不影響輕點翻牌）
+    let pointerDown = false;
+    let didDrag = false;
+    let startX = 0;
+    let startScrollLeft = 0;
+
+    refs.viewport.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      if (refs.viewport.scrollWidth <= refs.viewport.clientWidth + 6) return;
+      // 點在原生捲軸上時交由瀏覽器處理
+      const rect = refs.viewport.getBoundingClientRect();
+      if (e.clientY > rect.top + refs.viewport.clientHeight) return;
+
+      pointerDown = true;
+      didDrag = false;
+      startX = e.clientX;
+      startScrollLeft = refs.viewport.scrollLeft;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!pointerDown) return;
+      const dx = e.clientX - startX;
+      if (!didDrag && Math.abs(dx) > 6) {
+        didDrag = true;
+        isMapPanDragging = true;
+        refs.viewport.classList.add('is-panning');
+      }
+      if (didDrag) {
+        e.preventDefault();
+        refs.viewport.scrollLeft = startScrollLeft - dx * 1.15;
       }
     });
-    return true;
+
+    window.addEventListener('mouseup', () => {
+      if (!pointerDown) return;
+      pointerDown = false;
+      refs.viewport.classList.remove('is-panning');
+      if (didDrag) {
+        didDrag = false;
+        setTimeout(() => { isMapPanDragging = false; }, 80);
+      }
+    });
   }
 
+  window.addEventListener('resize', () => {
+    refreshMapScroller(currentActiveView);
+  });
+
   window.onload = async function() {
+    setupHorizontalMapEnhancer('office');
+    setupHorizontalMapEnhancer('class');
+
     let cachedObj = null;
     const cachedStr = safeStorageGet(LOCAL_STORAGE_KEY);
     if (cachedStr) {
@@ -2501,6 +2811,7 @@
       btnOffice.className = 'switch-btn';
       document.body.classList.add('mode-class');
     }
+    requestAnimationFrame(() => refreshMapScroller(viewName));
   }
 
   function crossJump(targetView, query) {
@@ -3505,6 +3816,7 @@
 
     updateUnflipButtons();
     applyOfficeCardFilterVisuals();
+    requestAnimationFrame(() => refreshMapScroller('office'));
   }
 
   function searchOffice() {
@@ -3709,6 +4021,7 @@
 
     updateUnflipButtons();
     applyClassCardFilterVisuals();
+    requestAnimationFrame(() => refreshMapScroller('class'));
   }
 
   function searchClass() {
@@ -3730,8 +4043,11 @@
       if (currentFloor !== tFl) renderFloor(tFl);
       clearFx();
       setTimeout(() => {
-        let el = document.getElementById(`seat-class-${tr.id}`);
-        if (el) { el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}); el.classList.add('flash-active'); }
+        const el = document.getElementById(`seat-class-${tr.id}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+          el.classList.add('flash-active');
+        }
       }, 100);
     } else {
       showToast(`⚠️ 找不到符合「${q}」的班級或教室資料`, 'warn');
@@ -3749,9 +4065,73 @@
   }
 
   function clearFx() {
-    document.querySelectorAll('.flash-active').forEach(el => el.classList.remove('flash-active'));
-    document.querySelectorAll('.seat-card.flipped').forEach(el => el.classList.remove('flipped'));
-    updateUnflipButtons();
+    document.querySelectorAll('.seat-card.flash-active').forEach(el => {
+      el.classList.remove('flash-active');
+    });
+  }
+
+  // ==========================================
+  // Firebase 設定載入與初始化
+  // ==========================================
+  async function loadExternalFirebaseConfig() {
+    if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.databaseURL) return;
+    try {
+      const resp = await fetch('./firebase-config.js', { cache: 'no-store' });
+      if (resp && resp.ok) {
+        const text = await resp.text();
+        if (text && !text.trim().startsWith('<')) {
+          const script = document.createElement('script');
+          script.textContent = text;
+          document.head.appendChild(script);
+        }
+      }
+    } catch (e) {
+      // 單檔預覽環境無法讀取外部設定檔時，自動改用內建備援設定
+    }
+  }
+
+  function initFirebase() {
+    const cfg = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.databaseURL)
+      ? window.FIREBASE_CONFIG
+      : FALLBACK_FIREBASE_CONFIG;
+
+    if (!cfg || !cfg.databaseURL || cfg.databaseURL.includes('你的專案ID')) {
+      document.getElementById('loadingText').innerHTML =
+        '⚠️ 尚未設定 <code>firebase-config.js</code>，請先填入您的 Firebase 專案設定後重新整理！';
+      return false;
+    }
+
+    if (typeof firebase === 'undefined') {
+      document.getElementById('loadingText').innerHTML =
+        '❌ Firebase SDK 載入失敗，請檢查網路連線後重新整理！';
+      return false;
+    }
+
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(cfg);
+      }
+      db = firebase.database();
+      auth = firebase.auth();
+
+      auth.onAuthStateChanged(user => {
+        const bar = document.getElementById('adminBar');
+        const emailEl = document.getElementById('adminEmail');
+        if (user && user.email) {
+          if (emailEl) emailEl.innerText = user.email;
+          if (bar) bar.style.display = 'inline-flex';
+        } else {
+          if (bar) bar.style.display = 'none';
+          if (emailEl) emailEl.innerText = '';
+        }
+      });
+      return true;
+    } catch (err) {
+      console.error('Firebase 初始化失敗:', err);
+      document.getElementById('loadingText').innerHTML =
+        `❌ Firebase 初始化失敗：${escapeHtml(err.message || err)}`;
+      return false;
+    }
   }
 </script>
 </body>
