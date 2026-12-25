@@ -234,6 +234,8 @@
        工具列：下拉選單 + 搜尋框 + 匯出按鈕 + 快速篩選標籤
        ========================================== */
     .toolbar-card {
+      position: relative;
+      z-index: 30;
       background: rgba(15, 23, 42, 0.55);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
@@ -287,7 +289,7 @@
       border: 1px solid var(--border-strong);
       color: #fff;
       border-radius: 10px;
-      padding: 9px 118px 9px 38px;
+      padding: 9px 148px 9px 38px;
       font-size: 0.95rem;
       transition: all 0.2s ease;
     }
@@ -326,6 +328,159 @@
     }
     .btn-clear-inline.visible { display: inline-flex; align-items: center; justify-content: center; }
     .btn-clear-inline:hover { background: rgba(251, 113, 133, 0.25); color: #fff; }
+
+    .btn-dropdown-toggle {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.18s ease;
+    }
+    .btn-dropdown-toggle:hover,
+    .btn-dropdown-toggle.open {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .btn-dropdown-toggle.open { transform: rotate(180deg); }
+
+    /* ==========================================
+       智慧姓名自動完成下拉選單 (Autocomplete)
+       ========================================== */
+    .autocomplete-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 0;
+      right: 0;
+      z-index: 1050;
+      background: rgba(15, 23, 42, 0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      max-height: 330px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .autocomplete-dropdown.open {
+      display: block;
+      animation: acFadeIn 0.14s ease-out;
+    }
+    @keyframes acFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .autocomplete-header {
+      padding: 5px 10px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .autocomplete-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .autocomplete-item:hover,
+    .autocomplete-item.active {
+      background: rgba(52, 211, 153, 0.16);
+    }
+    #classroomView .autocomplete-item:hover,
+    #classroomView .autocomplete-item.active {
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .autocomplete-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .autocomplete-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .autocomplete-hl {
+      color: var(--accent-amber);
+      background: rgba(251, 191, 36, 0.18);
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+    #classroomView .autocomplete-hl {
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .autocomplete-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .autocomplete-tag {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .autocomplete-tag.tag-office {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .autocomplete-tag.tag-class {
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .autocomplete-copy-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .autocomplete-copy-btn:hover {
+      background: var(--accent-green);
+      color: #042f2e;
+      border-color: var(--accent-green-bright);
+    }
+    .autocomplete-empty {
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
 
     .btn-locate {
       border: none;
@@ -661,427 +816,65 @@
       margin-top: 2px;
     }
     .name-label { font-size: 1.32rem; font-weight: 800; color: #fff; letter-spacing: 0.6px; margin: 0; }
-    .class-name { font-size: 1.58rem; font-weight: 900; color: #fff; letter-spacing: 1.5px; margin-top: 2px; flex-shrink: 0; }
-    .dept-label { font-size: 0.9rem; color: #94a3b8; font-weight: 500; }
-    .status-small { font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
-
-    /* 導師整行超連結特效 */
-    .cross-link-row {
+    .copyable-name {
       cursor: pointer;
-      padding: 3px 8px;
-      border-radius: 8px;
-      transition: background 0.2s ease;
-    }
-    .cross-link-row:hover { background-color: rgba(251, 191, 36, 0.16); }
-    .cross-link-row:hover .name-label,
-    .cross-link-row:hover > span { text-decoration: underline; color: #fff !important; }
-
-    .current-subject {
-      font-size: 0.96rem;
-      color: #6ee7b7;
-      font-weight: 700;
-      margin-top: 4px;
-      padding: 3px 11px;
-      background: rgba(16, 185, 129, 0.14);
-      border-radius: 8px;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      flex-shrink: 0;
-      max-width: 96%;
-      text-align: center;
-    }
-    .subject-link { cursor: pointer; text-decoration: underline; transition: 0.2s; }
-    .subject-link:hover {
-      color: #fff !important;
-      background: rgba(16, 185, 129, 0.42) !important;
-      border-color: var(--accent-green-bright) !important;
-    }
-
-    .location-label {
-      font-size: 0.94rem;
-      font-weight: 700;
-      margin-top: 2px;
-      padding: 2px 9px;
+      padding: 1px 6px;
       border-radius: 7px;
-      background: rgba(244, 63, 94, 0.12);
-      border: 1px solid rgba(244, 63, 94, 0.3);
-      flex-shrink: 0;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .copyable-name:hover {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+    }
+    .copyable-name:active { transform: scale(0.96); }
+
+    .homeroom-jump-part {
+      color: #fbbf24;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 5px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .homeroom-jump-part:hover {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fff;
+      text-decoration: underline;
     }
 
-    /* 分機可點擊複製樣式 */
-    .ext-pill {
+    .teacher-link-group {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      padding: 2px 10px;
+      justify-content: center;
+      gap: 6px;
       margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .teacher-link-group .cross-link { margin-top: 0; }
+    .inline-copy-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.78rem;
+      line-height: 1.4;
       cursor: pointer;
       transition: all 0.18s ease;
-      flex-shrink: 0;
     }
-    .ext-pill:hover {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.4);
+    .inline-copy-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.45);
       color: #fff;
     }
 
-    .note-top-label {
-      background: linear-gradient(135deg, #fde047, #facc15);
-      color: #1e1b04;
-      font-size: 0.88rem;
-      padding: 3px 11px;
-      border-radius: 8px;
-      margin-bottom: 2px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      max-width: 94%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 2px 8px rgba(250, 204, 21, 0.25);
-      flex-shrink: 0;
-      min-height: 26px;
-    }
-
-    .dynamic-extra-label {
-      font-size: 0.82rem;
-      color: #94a3b8;
-      margin-top: 2px;
-      flex-shrink: 0;
-      width: 100%;
-      text-align: center;
-      word-break: break-word;
-      line-height: 1.3;
-    }
-    .dynamic-extra-label span { color: #f8fafc; font-weight: 700; }
-
-    .cross-link {
-      color: var(--accent-amber);
-      text-decoration: underline;
-      cursor: pointer;
-      font-size: 0.96rem;
-      font-weight: 700;
-      margin-top: 3px;
-      flex-shrink: 0;
-    }
-    .red-link { color: #fda4af; text-decoration: underline; cursor: pointer; display: inline-block; }
-    .cross-link:hover, .red-link:hover { color: #fff; }
-
-    .red-text { color: var(--accent-red); }
-    .yellow-text { color: var(--accent-amber); }
-
-    .flip-hint-footer {
-      margin-top: auto;
-      font-size: 0.72rem;
-      color: rgba(148, 163, 184, 0.45);
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      flex-shrink: 0;
-      padding-top: 2px;
-    }
-    .seat-card:not(.is-empty):hover .flip-hint-footer { opacity: 1; }
-
-    /* 空位 / 空教室樣式 */
-    .empty-seat, .empty-room {
-      background: rgba(15, 23, 42, 0.4) !important;
-      border: 1px dashed rgba(148, 163, 184, 0.22) !important;
-      border-top: 1px dashed rgba(148, 163, 184, 0.22) !important;
-      box-shadow: none !important;
-      cursor: default;
-    }
-    .empty-seat .name-label, .empty-room .class-name { color: #475569; font-weight: 600; }
-
-    /* 班級樓層粘性左側標記 */
-    .floor-row-wrap {
-      display: flex;
-      align-items: stretch;
-      gap: 14px;
-      width: 100%;
-    }
-    .floor-sticky-badge {
-      position: sticky;
-      left: 0;
-      z-index: 6;
-      min-width: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(180deg, rgba(14, 30, 48, 0.96), rgba(10, 22, 36, 0.96));
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 12px;
-      box-shadow: 6px 0 16px rgba(7, 17, 28, 0.75);
-      flex-shrink: 0;
-    }
-    .floor-sticky-badge h3 {
-      color: var(--accent-blue);
-      margin: 0;
-      font-size: 1.35rem;
-      font-weight: 900;
-      text-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
-    }
-
-    /* ==========================================
-       課表背面：Yahoo 購物風格輪播與當節高亮
-       ========================================== */
-    .schedule-header {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      margin-bottom: 4px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      flex-shrink: 0;
-    }
-    .day-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-      padding: 2px 10px;
-      border-radius: 6px;
-      transition: background 0.2s, color 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      user-select: none;
-    }
-    .day-title:hover { background-color: rgba(255, 255, 255, 0.1); color: var(--accent-blue); }
-    #officeView .day-title:hover { color: var(--accent-green-bright); }
-    .flip-back-hint { font-size: 0.82rem; opacity: 0.7; }
-
-    .dots-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      margin-top: 2px;
-      padding: 2px 6px;
-      user-select: none;
-    }
-    .dot-hit { padding: 4px 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .dot-indicator {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: rgba(255, 255, 255, 0.26);
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .dot-hit:hover .dot-indicator { background-color: rgba(255, 255, 255, 0.65); }
-    #officeView .dot-hit.active .dot-indicator {
-      width: 16px;
-      border-radius: 4px;
-      background-color: var(--accent-green-bright);
-      box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
-    }
-    #classroomView .dot-hit.active .dot-indicator {
-      width: 16px;
-      border-radius: 4px;
-      background-color: var(--accent-blue);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
-    }
-
-    .side-nav-btn {
-      position: absolute;
-      top: 56%;
-      transform: translateY(-50%);
-      width: 24px;
-      height: 50px;
-      background-color: rgba(148, 163, 184, 0.35);
-      color: #fff;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.35em;
-      font-weight: bold;
-      line-height: 1;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, background-color 0.2s ease;
-      z-index: 15;
-      user-select: none;
-      padding: 0;
-    }
-    .side-nav-btn.prev { left: 0; border-radius: 0 8px 8px 0; }
-    .side-nav-btn.next { right: 0; border-radius: 8px 0 0 8px; }
-    .flip-card-back:hover .side-nav-btn { opacity: 1; pointer-events: auto; }
-    .side-nav-btn:hover { background-color: rgba(148, 163, 184, 0.68); color: #fff; }
-
-    @media (hover: none), (pointer: coarse) {
-      .side-nav-btn { display: none !important; }
-      .flip-hint-footer { display: none; }
-    }
-
-    .schedule-content {
-      width: 100%;
-      overflow-y: auto;
-      overflow-x: hidden;
-      flex-grow: 1;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
-      cursor: default;
-      padding: 0 2px;
-    }
-    .schedule-content::-webkit-scrollbar { width: 3px; }
-    .schedule-content::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 3px; }
-
-    .schedule-list { list-style: none; padding: 0; margin: 0; width: 100%; font-size: 0.79rem; text-align: left; }
-    .schedule-list li {
-      padding: 4px 5px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      border-radius: 5px;
-    }
-    .schedule-list li:last-child { border-bottom: none; }
-    .schedule-list li.current-period-row {
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      color: #fff;
-      font-weight: 700;
-      margin: 2px 0;
-    }
-    .now-badge {
-      font-size: 0.64rem;
-      font-weight: 800;
-      padding: 1px 4px;
-      border-radius: 4px;
-      background: var(--accent-amber);
-      color: #1e1b04;
-      margin-left: 4px;
-      flex-shrink: 0;
-    }
-    .schedule-list span.period { font-weight: 700; margin-right: 6px; display: inline-block; width: 36px; flex-shrink: 0; }
-    #officeView .schedule-list span.period { color: var(--accent-blue); }
-    #classroomView .schedule-list span.period { color: var(--accent-amber); }
-
-    .sched-text { flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .jump-arrow { font-size: 0.85em; opacity: 0.45; margin-left: 4px; flex-shrink: 0; transition: 0.15s; }
-
-    .schedule-list li.schedule-link-row { cursor: pointer; transition: background-color 0.15s, color 0.15s; }
-    .schedule-list li.schedule-link-row:hover { background-color: rgba(255, 255, 255, 0.12); color: #fff; }
-    .schedule-list li.schedule-link-row:active { background-color: rgba(255, 255, 255, 0.22); }
-    #officeView .schedule-list li.schedule-link-row:hover .sched-text { color: var(--accent-green-bright); text-decoration: underline; }
-    #classroomView .schedule-list li.schedule-link-row:hover .sched-text { color: var(--accent-blue); text-decoration: underline; }
-    .schedule-list li.schedule-link-row:hover .jump-arrow { opacity: 1; color: #fff; transform: translateX(1px); }
-
-    @keyframes fadeInSchedule {
-      from { opacity: 0.25; transform: translateY(2px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .schedule-fade { animation: fadeInSchedule 0.15s ease-out; }
-
-    /* 定位閃爍特效 */
-    @keyframes flash-red {
-      0% { box-shadow: 0 0 0px transparent; transform: scale(1); }
-      50% { box-shadow: 0 0 26px 8px rgba(244, 63, 94, 0.78); border-color: #fb7185 !important; transform: scale(1.03); }
-      100% { box-shadow: 0 0 0px transparent; transform: scale(1); }
-    }
-    @keyframes flash-blue {
-      0% { box-shadow: 0 0 0px transparent; transform: scale(1); }
-      50% { box-shadow: 0 0 26px 8px rgba(56, 189, 248, 0.78); border-color: #38bdf8 !important; transform: scale(1.03); }
-      100% { box-shadow: 0 0 0px transparent; transform: scale(1); }
-    }
-    #officeView .seat-card.flash-active .flip-card-front { animation: flash-red 0.28s ease-in-out 5; border: 2px solid #fb7185 !important; }
-    #classroomView .seat-card.flash-active .flip-card-front { animation: flash-blue 0.28s ease-in-out 5; border: 2px solid #38bdf8 !important; }
-
-    /* ==========================================
-       骨架屏載入動畫 (Skeleton Loader)
-       ========================================== */
-    #loading { padding: 18px 0; }
-    .skeleton-status {
-      text-align: center;
-      color: var(--accent-blue);
-      font-weight: 700;
-      font-size: 0.98rem;
-      margin-bottom: 18px;
-    }
-    .skeleton-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 12px;
-    }
-    .skeleton-card {
-      height: 175px;
-      border-radius: 13px;
-      background: linear-gradient(90deg, rgba(30, 41, 59, 0.55) 25%, rgba(51, 65, 85, 0.65) 50%, rgba(30, 41, 59, 0.55) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite linear;
-      border: 1px solid var(--border-subtle);
-    }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    /* ==========================================
-       輕量級懸浮提示 (Toast Notification)
-       ========================================== */
-    #toastContainer {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .app-toast {
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(12px);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-      padding: 9px 18px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      animation: toastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: auto;
-    }
-    .app-toast.toast-success { border-color: rgba(16, 185, 129, 0.5); color: #a7f3d0; }
-    .app-toast.toast-warn { border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
-    .app-toast.toast-error { border-color: rgba(244, 63, 94, 0.55); color: #fecdd3; }
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(12px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    /* 響應式微調 */
-    @media (max-width: 768px) {
-      .main-wrapper { width: 98%; padding: 14px 12px; border-radius: 16px; }
-      .app-header { gap: 10px; padding-bottom: 12px; margin-bottom: 14px; }
-      .brand-title { font-size: 1.08rem; }
-      .live-time-pill { font-size: 0.84rem; padding: 6px 12px; }
-      .toolbar-select { max-width: 100%; width: 100%; }
-      .btn-export { width: 100%; justify-content: center; }
-      .kbd-hint { display: none; }
-    }
-  </style>
-</head>
-<body>
-
-<div class="main-wrapper">
-  <!-- 頂部標頭列 -->
-  <header class="app-header">
+    .class-name { font-size: 1.58rem; font-weight: 900; color: #fff; letter-spacing: 1.5px; margin-top: 2px; flex-shrink: 0; }
+/* ... existing code ... -->
     <div class="brand-group">
       <div class="brand-icon">🗺️</div>
       <div>
         <h1 class="brand-title">豐東國中｜校園空間與座位查詢</h1>
-        <div class="brand-subtitle">即時課表狀態・點擊卡片翻閱全週課表・點擊分機快速複製</div>
+        <div class="brand-subtitle">即時課表狀態・點擊卡片翻閱全週課表・點擊姓名或分機快速複製</div>
       </div>
     </div>
 
@@ -1126,13 +919,17 @@
         <div class="search-box-wrap">
           <span class="search-icon">🔍</span>
           <input type="text" id="searchInputOffice" class="search-input"
-                 placeholder="即時篩選：姓名、分機、科別、班級或座位..."
+                 autocomplete="off"
+                 placeholder="輸入姓氏或前兩字即時猜測姓名，亦可查分機、科別、班級..."
+                 onfocus="openOfficeAutocomplete()"
                  oninput="liveFilterOffice()"
-                 onkeypress="if(event.key === 'Enter') searchOffice()">
+                 onkeydown="handleAutocompleteKeydown(event, 'office')">
           <div class="search-inline-actions">
             <button id="clearBtnOffice" class="btn-clear-inline" onclick="clearSearchOffice()" title="清除搜尋 (Esc)">✕</button>
+            <button type="button" id="toggleAcOffice" class="btn-dropdown-toggle" onclick="toggleOfficeAutocomplete(event)" title="展開全校教師名單">▾</button>
             <button class="btn-locate" onclick="searchOffice()">定位</button>
           </div>
+          <div id="officeAutocomplete" class="autocomplete-dropdown" role="listbox"></div>
         </div>
 
         <button id="btnExportTeachers" class="btn-export" onclick="exportExcel('teachers')" title="限管理員 Google 帳號登入匯出全校教師總表">
@@ -1174,13 +971,17 @@
         <div class="search-box-wrap">
           <span class="search-icon">🔍</span>
           <input type="text" id="searchInputClass" class="search-input"
-                 placeholder="即時篩選：班級、導師、當下科目、備註或分機..."
+                 autocomplete="off"
+                 placeholder="輸入導師姓氏、班級代號、科目或分機快速猜測..."
+                 onfocus="openClassAutocomplete()"
                  oninput="liveFilterClass()"
-                 onkeypress="if(event.key === 'Enter') searchClass()">
+                 onkeydown="handleAutocompleteKeydown(event, 'class')">
           <div class="search-inline-actions">
             <button id="clearBtnClass" class="btn-clear-inline" onclick="clearSearchClass()" title="清除搜尋 (Esc)">✕</button>
+            <button type="button" id="toggleAcClass" class="btn-dropdown-toggle" onclick="toggleClassAutocomplete(event)" title="展開全校班級與導師名單">▾</button>
             <button class="btn-locate" onclick="searchClass()">定位</button>
           </div>
+          <div id="classAutocomplete" class="autocomplete-dropdown" role="listbox"></div>
         </div>
 
         <button id="btnExportClassrooms" class="btn-export" onclick="exportExcel('classrooms')" title="限管理員 Google 帳號登入匯出全校班級總表（含 IP 與 MAC）">
@@ -1226,6 +1027,12 @@
   let isInitialized = false;
   let db = null; let auth = null;
 
+  // 智慧自動完成清單狀態
+  let officeAcItems = [];
+  let officeAcIndex = -1;
+  let classAcItems = [];
+  let classAcIndex = -1;
+
   // 觸控滑動座標與防誤觸旗標紀錄
   let touchStartX = 0;
   let touchStartY = 0;
@@ -1262,53 +1069,71 @@
     return String(val || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
   }
 
+  function escapeHtml(val) {
+    return String(val || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function highlightMatch(text, query) {
+    const raw = String(text || '');
+    const safeRaw = escapeHtml(raw);
+    if (!query) return safeRaw;
+    const idx = raw.toLowerCase().indexOf(query.toLowerCase());
+    if (idx === -1) return safeRaw;
+    const before = escapeHtml(raw.slice(0, idx));
+    const hit = escapeHtml(raw.slice(idx, idx + query.length));
+    const after = escapeHtml(raw.slice(idx + query.length));
+    return `${before}<span class="autocomplete-hl">${hit}</span>${after}`;
+  }
+
+  function copyTextToClipboard(text, successMsg) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+
+    const fallbackCopy = () => {
+      const ta = document.createElement('textarea');
+      ta.value = clean;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('⚠️ 無法自動複製，請手動選取', 'warn');
+      }
+      ta.remove();
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(clean).then(() => {
+        showToast(successMsg, 'success');
+      }).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  }
+
   function copyExt(event, ext) {
     if (event) event.stopPropagation();
     const text = String(ext || '').trim();
     if (!text) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(`📞 已複製分機：${text}`, 'success');
-      }).catch(() => fallbackCopyText(text));
-    } else {
-      fallbackCopyText(text);
-    }
+    copyTextToClipboard(text, `📞 已複製分機：${text}`);
   }
 
-  function fallbackCopyText(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand('copy');
-      showToast(`📞 已複製分機：${text}`, 'success');
-    } catch (e) {}
-    ta.remove();
+  function copyName(event, name) {
+    if (event) event.stopPropagation();
+    const text = String(name || '').trim();
+    if (!text) return;
+    copyTextToClipboard(text, `📋 已複製姓名：${text}`);
   }
 
   function toggleCardFlip(cardEl) {
-    cardEl.classList.toggle('flipped');
-    updateUnflipButtons();
-  }
-
-  function updateUnflipButtons() {
-    const flippedOffice = document.querySelectorAll('#officeMap .seat-card.flipped').length;
-    const flippedClass = document.querySelectorAll('#classroomMap .seat-card.flipped').length;
-    const btnOff = document.getElementById('btnUnflipOffice');
-    const btnCls = document.getElementById('btnUnflipClass');
-    if (btnOff) btnOff.classList.toggle('visible', flippedOffice > 0);
-    if (btnCls) btnCls.classList.toggle('visible', flippedClass > 0);
-  }
-
-  function unflipAllCards() {
-    document.querySelectorAll('.seat-card.flipped').forEach(el => el.classList.remove('flipped'));
-    updateUnflipButtons();
-  }
-
-  // 全域快捷鍵：/ 快速聚焦搜尋，Esc 清除篩選或翻回卡片
+  // 全域快捷鍵：/ 快速聚焦搜尋，Esc 優先收合建議選單，再清除篩選或翻回卡片
   document.addEventListener('keydown', (e) => {
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
@@ -1317,6 +1142,11 @@
       const el = document.getElementById(inputId);
       if (el) { el.focus(); el.select(); }
     } else if (e.key === 'Escape') {
+      const anyAcOpen = document.querySelector('.autocomplete-dropdown.open');
+      if (anyAcOpen) {
+        closeAllAutocompletes();
+        return;
+      }
       if (currentActiveView === 'office') {
         const input = document.getElementById('searchInputOffice');
         if (input.value || officeQuickFilter !== 'all') clearSearchOffice();
@@ -1328,6 +1158,384 @@
       }
     }
   });
+
+  // 點擊搜尋框以外區域時自動收合建議清單
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-box-wrap')) {
+      closeAllAutocompletes();
+    }
+  });
+
+  // ==========================================
+  // 全校智慧姓名搜尋自動完成 (Autocomplete)
+  // 規則：輸入 1 字（姓氏）列出全校同姓老師；輸入前 2 字即時縮小猜測
+  // ==========================================
+  function closeAllAutocompletes() {
+    const offEl = document.getElementById('officeAutocomplete');
+    const clsEl = document.getElementById('classAutocomplete');
+    const offBtn = document.getElementById('toggleAcOffice');
+    const clsBtn = document.getElementById('toggleAcClass');
+    if (offEl) offEl.classList.remove('open');
+    if (clsEl) clsEl.classList.remove('open');
+    if (offBtn) offBtn.classList.remove('open');
+    if (clsBtn) clsBtn.classList.remove('open');
+    officeAcIndex = -1;
+    classAcIndex = -1;
+  }
+
+  function getAllTeachersFlat() {
+    const list = [];
+    getOrderedKeys(allOfficeData, officeOrder).forEach(off => {
+      (allOfficeData[off] || []).forEach(s => {
+        if (s.name && s.name.trim() !== '') {
+          list.push({
+            office: off,
+            id: s.id,
+            name: s.name.trim(),
+            dept: s.dept || '',
+            ext: s.ext || '',
+            homeroomClass: s.homeroomClass || '',
+            status: s.status || '在位'
+          });
+        }
+      });
+    });
+    return list;
+  }
+
+  function renderOfficeAutocomplete(query, forceShowAll = false) {
+    const box = document.getElementById('officeAutocomplete');
+    const toggleBtn = document.getElementById('toggleAcOffice');
+    if (!box) return;
+
+    const q = String(query || '').trim();
+    if (!q && !forceShowAll) {
+      box.classList.remove('open');
+      if (toggleBtn) toggleBtn.classList.remove('open');
+      officeAcItems = [];
+      officeAcIndex = -1;
+      return;
+    }
+
+    const allTeachers = getAllTeachersFlat();
+    let matched = [];
+
+    if (!q && forceShowAll) {
+      matched = allTeachers.sort((a, b) => a.name.localeCompare(b.name, 'zh-TW', { collation: 'stroke' }));
+    } else {
+      const kw = q.toLowerCase();
+      // 優先級 1：姓氏 / 姓名前綴完全吻合（例如輸入「張」或「張峻」）
+      const prefixMatches = [];
+      // 優先級 2：姓名中間或尾字包含關鍵字
+      const nameContainsMatches = [];
+      // 優先級 3：其他欄位（導師班級、科別職稱、分機、座位編號）
+      const otherMatches = [];
+
+      allTeachers.forEach(t => {
+        const nameLower = t.name.toLowerCase();
+        if (nameLower.startsWith(kw)) {
+          prefixMatches.push(t);
+        } else if (nameLower.includes(kw)) {
+          nameContainsMatches.push(t);
+        } else if (
+          (t.homeroomClass && String(t.homeroomClass).toLowerCase().includes(kw)) ||
+          (t.dept && t.dept.toLowerCase().includes(kw)) ||
+          (t.ext && String(t.ext).toLowerCase().includes(kw)) ||
+          (t.id && t.id.toLowerCase().includes(kw))
+        ) {
+          otherMatches.push(t);
+        }
+      });
+
+      const byStroke = (a, b) => a.name.localeCompare(b.name, 'zh-TW', { collation: 'stroke' });
+      prefixMatches.sort(byStroke);
+      nameContainsMatches.sort(byStroke);
+      otherMatches.sort(byStroke);
+
+      matched = [...prefixMatches, ...nameContainsMatches, ...otherMatches];
+    }
+
+    officeAcItems = matched;
+    officeAcIndex = matched.length > 0 && q ? 0 : -1;
+
+    if (matched.length === 0) {
+      box.innerHTML = `<div class="autocomplete-empty">找不到符合「${escapeHtml(q)}」的全校教師</div>`;
+    } else {
+      const headerText = q
+        ? `全校符合「${escapeHtml(q)}」共 ${matched.length} 位`
+        : `全校教師名單（共 ${matched.length} 位，依筆畫排序）`;
+
+      let html = `<div class="autocomplete-header"><span>${headerText}</span><span>↑↓ 選擇・Enter 定位</span></div>`;
+      matched.forEach((t, idx) => {
+        const dotCls = (t.status === '上課中' || t.status === '導師時間') ? 'status-red' : 'status-green';
+        const roleTag = t.homeroomClass
+          ? `<span class="autocomplete-tag">${escapeHtml(t.homeroomClass)} 導師</span>`
+          : (t.dept ? `<span class="autocomplete-tag">${highlightMatch(t.dept, q)}</span>` : '');
+        const extTag = t.ext ? `<span class="autocomplete-tag">📞 ${highlightMatch(t.ext, q)}</span>` : '';
+        const activeCls = idx === officeAcIndex ? 'active' : '';
+
+        html += `
+          <div class="autocomplete-item ${activeCls}" data-ac-idx="${idx}"
+               onmousedown="event.preventDefault()"
+               onclick="selectOfficeSuggestion(${idx})">
+            <div class="autocomplete-left">
+              <span class="status-dot-inline ${dotCls}" title="${escapeHtml(t.status)}"></span>
+              <span class="autocomplete-name">${highlightMatch(t.name, q)}</span>
+              ${roleTag}
+            </div>
+            <div class="autocomplete-right">
+              ${extTag}
+              <span class="autocomplete-tag tag-office">${escapeHtml(t.office)}</span>
+              <button type="button" class="autocomplete-copy-btn"
+                      onclick="copyName(event, '${escapeJsStr(t.name)}')"
+                      title="直接複製 ${escapeHtml(t.name)}">複製</button>
+            </div>
+          </div>`;
+      });
+      box.innerHTML = html;
+    }
+
+    box.classList.add('open');
+    if (toggleBtn) toggleBtn.classList.add('open');
+  }
+
+  function openOfficeAutocomplete() {
+    const q = document.getElementById('searchInputOffice').value.trim();
+    if (q) renderOfficeAutocomplete(q, false);
+  }
+
+  function toggleOfficeAutocomplete(event) {
+    if (event) event.stopPropagation();
+    const box = document.getElementById('officeAutocomplete');
+    if (box.classList.contains('open')) {
+      closeAllAutocompletes();
+    } else {
+      const input = document.getElementById('searchInputOffice');
+      input.focus();
+      renderOfficeAutocomplete(input.value.trim(), true);
+    }
+  }
+
+  function selectOfficeSuggestion(idx) {
+    const item = officeAcItems[idx];
+    if (!item) return;
+
+    const input = document.getElementById('searchInputOffice');
+    input.value = item.name;
+    closeAllAutocompletes();
+
+    // 若原本有開啟可能遮蔽該老師的快速篩選，自動切回全部確保定位清晰
+    if (officeQuickFilter !== 'all') {
+      officeQuickFilter = 'all';
+      updateQuickFilterChipUI('office');
+    }
+
+    liveFilterOffice(false, true);
+    if (currentOffice !== item.office) renderOffice(item.office);
+    clearFx();
+    setTimeout(() => {
+      const el = document.getElementById(`seat-office-${item.id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        el.classList.add('flash-active');
+      }
+    }, 90);
+  }
+
+  function getAllClassroomsFlat() {
+    const list = [];
+    getOrderedKeys(allRoomsData, classroomOrder).forEach(fl => {
+      (allRoomsData[fl] || []).forEach(r => {
+        if (r.className && r.className.trim() !== '') {
+          list.push({
+            floor: fl,
+            id: r.id,
+            className: r.className.trim(),
+            teacher: (r.teacher || '').trim(),
+            ext: r.ext || '',
+            note: r.note || ''
+          });
+        }
+      });
+    });
+    return list;
+  }
+
+  function renderClassAutocomplete(query, forceShowAll = false) {
+    const box = document.getElementById('classAutocomplete');
+    const toggleBtn = document.getElementById('toggleAcClass');
+    if (!box) return;
+
+    const q = String(query || '').trim();
+    if (!q && !forceShowAll) {
+      box.classList.remove('open');
+      if (toggleBtn) toggleBtn.classList.remove('open');
+      classAcItems = [];
+      classAcIndex = -1;
+      return;
+    }
+
+    const allRooms = getAllClassroomsFlat();
+    let matched = [];
+
+    if (!q && forceShowAll) {
+      matched = allRooms.sort((a, b) => a.className.localeCompare(b.className, 'zh-TW'));
+    } else {
+      const kw = q.toLowerCase();
+      const prefixMatches = [];
+      const containsMatches = [];
+
+      allRooms.forEach(r => {
+        const clsLower = r.className.toLowerCase();
+        const tLower = r.teacher.toLowerCase();
+        if (clsLower.startsWith(kw) || tLower.startsWith(kw)) {
+          prefixMatches.push(r);
+        } else if (
+          clsLower.includes(kw) ||
+          tLower.includes(kw) ||
+          (r.note && r.note.toLowerCase().includes(kw)) ||
+          (r.ext && String(r.ext).toLowerCase().includes(kw))
+        ) {
+          containsMatches.push(r);
+        }
+      });
+
+      const byClass = (a, b) => a.className.localeCompare(b.className, 'zh-TW');
+      prefixMatches.sort(byClass);
+      containsMatches.sort(byClass);
+      matched = [...prefixMatches, ...containsMatches];
+    }
+
+    classAcItems = matched;
+    classAcIndex = matched.length > 0 && q ? 0 : -1;
+
+    if (matched.length === 0) {
+      box.innerHTML = `<div class="autocomplete-empty">找不到符合「${escapeHtml(q)}」的班級或導師</div>`;
+    } else {
+      const headerText = q
+        ? `全校符合「${escapeHtml(q)}」共 ${matched.length} 間教室`
+        : `全校班級與空間名單（共 ${matched.length} 間）`;
+
+      let html = `<div class="autocomplete-header"><span>${headerText}</span><span>↑↓ 選擇・Enter 定位</span></div>`;
+      matched.forEach((r, idx) => {
+        const teacherTag = r.teacher
+          ? `<span class="autocomplete-tag">導師：${highlightMatch(r.teacher, q)}</span>`
+          : '';
+        const noteTag = r.note ? `<span class="autocomplete-tag">${highlightMatch(r.note, q)}</span>` : '';
+        const copyBtn = r.teacher
+          ? `<button type="button" class="autocomplete-copy-btn" onclick="copyName(event, '${escapeJsStr(r.teacher)}')" title="複製導師姓名">複製導師</button>`
+          : '';
+        const activeCls = idx === classAcIndex ? 'active' : '';
+
+        html += `
+          <div class="autocomplete-item ${activeCls}" data-ac-idx="${idx}"
+               onmousedown="event.preventDefault()"
+               onclick="selectClassSuggestion(${idx})">
+            <div class="autocomplete-left">
+              <span class="autocomplete-name">${highlightMatch(r.className, q)}</span>
+              ${teacherTag}
+              ${noteTag}
+            </div>
+            <div class="autocomplete-right">
+              <span class="autocomplete-tag tag-class">${escapeHtml(r.floor)}</span>
+              ${copyBtn}
+            </div>
+          </div>`;
+      });
+      box.innerHTML = html;
+    }
+
+    box.classList.add('open');
+    if (toggleBtn) toggleBtn.classList.add('open');
+  }
+
+  function openClassAutocomplete() {
+    const q = document.getElementById('searchInputClass').value.trim();
+    if (q) renderClassAutocomplete(q, false);
+  }
+
+  function toggleClassAutocomplete(event) {
+    if (event) event.stopPropagation();
+    const box = document.getElementById('classAutocomplete');
+    if (box.classList.contains('open')) {
+      closeAllAutocompletes();
+    } else {
+      const input = document.getElementById('searchInputClass');
+      input.focus();
+      renderClassAutocomplete(input.value.trim(), true);
+    }
+  }
+
+  function selectClassSuggestion(idx) {
+    const item = classAcItems[idx];
+    if (!item) return;
+
+    const input = document.getElementById('searchInputClass');
+    input.value = item.className;
+    closeAllAutocompletes();
+
+    if (classQuickFilter !== 'all') {
+      classQuickFilter = 'all';
+      updateQuickFilterChipUI('class');
+    }
+
+    liveFilterClass(false, true);
+    if (currentFloor !== item.floor) renderFloor(item.floor);
+    clearFx();
+    setTimeout(() => {
+      const el = document.getElementById(`seat-class-${item.id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        el.classList.add('flash-active');
+      }
+    }, 90);
+  }
+
+  function handleAutocompleteKeydown(event, type) {
+    const boxId = (type === 'office') ? 'officeAutocomplete' : 'classAutocomplete';
+    const box = document.getElementById(boxId);
+    const isOpen = box && box.classList.contains('open');
+    const items = (type === 'office') ? officeAcItems : classAcItems;
+
+    if (event.key === 'ArrowDown') {
+      if (!isOpen) {
+        if (type === 'office') renderOfficeAutocomplete(document.getElementById('searchInputOffice').value.trim(), true);
+        else renderClassAutocomplete(document.getElementById('searchInputClass').value.trim(), true);
+        return;
+      }
+      event.preventDefault();
+      if (items.length === 0) return;
+      if (type === 'office') officeAcIndex = (officeAcIndex + 1) % items.length;
+      else classAcIndex = (classAcIndex + 1) % items.length;
+      syncAutocompleteActiveRow(box, type === 'office' ? officeAcIndex : classAcIndex);
+    } else if (event.key === 'ArrowUp') {
+      if (!isOpen || items.length === 0) return;
+      event.preventDefault();
+      if (type === 'office') officeAcIndex = (officeAcIndex - 1 + items.length) % items.length;
+      else classAcIndex = (classAcIndex - 1 + items.length) % items.length;
+      syncAutocompleteActiveRow(box, type === 'office' ? officeAcIndex : classAcIndex);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      const curIdx = (type === 'office') ? officeAcIndex : classAcIndex;
+      if (isOpen && curIdx >= 0 && curIdx < items.length) {
+        if (type === 'office') selectOfficeSuggestion(curIdx);
+        else selectClassSuggestion(curIdx);
+      } else {
+        closeAllAutocompletes();
+        if (type === 'office') searchOffice();
+        else searchClass();
+      }
+    }
+  }
+
+  function syncAutocompleteActiveRow(box, activeIdx) {
+    const rows = box.querySelectorAll('.autocomplete-item');
+    rows.forEach((row, i) => {
+      const isAct = (i === activeIdx);
+      row.classList.toggle('active', isAct);
+      if (isAct) row.scrollIntoView({ block: 'nearest' });
+    });
+  }
 
   // ==========================================
   // Firebase 初始化與資料載入（支援秒開快取＋版本比對）
@@ -1992,15 +2200,15 @@
       } else {
         el.classList.add('filter-dimmed');
         el.classList.remove('filter-matched');
-      }
-    });
-  }
-
-  function liveFilterOffice(allowAutoSwitch = true) {
+  function liveFilterOffice(allowAutoSwitch = true, suppressAutocomplete = false) {
     document.getElementById('teacherSelect').value = '';
     const q = document.getElementById('searchInputOffice').value.trim();
     const clearBtn = document.getElementById('clearBtnOffice');
     if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+
+    if (!suppressAutocomplete) {
+      renderOfficeAutocomplete(q, false);
+    }
 
     const hintEl = document.getElementById('officeFilterHint');
     clearFx();
@@ -2062,15 +2270,15 @@
       } else {
         el.classList.add('filter-dimmed');
         el.classList.remove('filter-matched');
-      }
-    });
-  }
-
-  function liveFilterClass(allowAutoSwitch = true) {
+  function liveFilterClass(allowAutoSwitch = true, suppressAutocomplete = false) {
     document.getElementById('classSelect').value = '';
     const q = document.getElementById('searchInputClass').value.trim();
     const clearBtn = document.getElementById('clearBtnClass');
     if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+
+    if (!suppressAutocomplete) {
+      renderClassAutocomplete(q, false);
+    }
 
     const hintEl = document.getElementById('classFilterHint');
     clearFx();
@@ -2196,12 +2404,14 @@
         let nameSection = '';
         if (!ept && s.homeroomClass) {
           nameSection = `
-            <div class="name-wrapper cross-link-row" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(s.homeroomClass)}')" title="跳轉至 ${s.homeroomClass} 班">
-              <span style="color:#fbbf24; font-size:1.08rem; font-weight:800;">${s.homeroomClass}</span>
-              <div class="name-label">${dName}</div>
-              <span style="color:#fbbf24; font-size:1.02rem; font-weight:800;">導師</span>
+            <div class="name-wrapper">
+              <span class="homeroom-jump-part" style="font-size:1.08rem;" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(s.homeroomClass)}')" title="跳轉至 ${s.homeroomClass} 班">${s.homeroomClass}</span>
+              <div class="name-label copyable-name" onclick="copyName(event, '${escapeJsStr(dName)}')" title="點擊複製姓名">${dName}</div>
+              <span class="homeroom-jump-part" style="font-size:1.02rem;" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(s.homeroomClass)}')" title="跳轉至 ${s.homeroomClass} 班">導師</span>
               ${st}
             </div>`;
+        } else if (!ept) {
+          nameSection = `<div class="name-wrapper">${dep}<div class="name-label copyable-name" onclick="copyName(event, '${escapeJsStr(dName)}')" title="點擊複製姓名">${dName}</div>${st}</div>`;
         } else {
           nameSection = `<div class="name-wrapper">${dep}<div class="name-label">${dName}</div>${st}</div>`;
         }
@@ -2222,7 +2432,8 @@
     document.getElementById('teacherSelect').value = '';
     const q = document.getElementById('searchInputOffice').value.trim();
     if (!q) return;
-    liveFilterOffice(true);
+    closeAllAutocompletes();
+    liveFilterOffice(true, true);
 
     let ts = (allOfficeData[currentOffice] || []).find(s => isSeatMatch(s, q));
     let tOff = currentOffice;
@@ -2249,7 +2460,8 @@
     document.getElementById('teacherSelect').value = '';
     officeQuickFilter = 'all';
     updateQuickFilterChipUI('office');
-    liveFilterOffice(false);
+    closeAllAutocompletes();
+    liveFilterOffice(false, true);
     clearFx();
   }
 
@@ -2307,7 +2519,7 @@
         if (!ept) {
           nt = (r.note && r.note.trim()) ? `<div class="note-top-label">${r.note}</div>` : `<div style="min-height:26px;width:100%;margin-bottom:2px;flex-shrink:0;"></div>`;
           let th = r.teacher
-            ? `<div class="cross-link" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(r.teacher)}')">👉 導師：${r.teacher}</div>`
+            ? `<div class="teacher-link-group"><div class="cross-link" onclick="event.stopPropagation(); crossJump('office', '${escapeJsStr(r.teacher)}')">👉 導師：${r.teacher}</div><button type="button" class="inline-copy-btn" onclick="copyName(event, '${escapeJsStr(r.teacher)}')" title="點擊複製導師姓名">📋</button></div>`
             : `<div style="color:#64748b;font-size:0.88rem;margin-top:4px;">無導師資料</div>`;
 
           let sb = `<div class="current-subject">${r.currentSubject}</div>`;
@@ -2346,7 +2558,8 @@
     document.getElementById('classSelect').value = '';
     const q = document.getElementById('searchInputClass').value.trim();
     if (!q) return;
-    liveFilterClass(true);
+    closeAllAutocompletes();
+    liveFilterClass(true, true);
 
     let tr = (allRoomsData[currentFloor] || []).find(r => isRoomMatch(r, q));
     let tFl = currentFloor;
@@ -2373,7 +2586,8 @@
     document.getElementById('classSelect').value = '';
     classQuickFilter = 'all';
     updateQuickFilterChipUI('class');
-    liveFilterClass(false);
+    closeAllAutocompletes();
+    liveFilterClass(false, true);
     clearFx();
   }
 
