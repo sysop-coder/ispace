@@ -931,10 +931,49 @@
     }
     .office-o1-name:active { transform: scale(0.95); }
 
+    .office-o1-role-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      max-width: 100%;
+      padding: 0 2px;
+    }
     .office-o1-role {
       font-size: 0.78rem;
       font-weight: 700;
       color: #73685d;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .office-o1-title-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #efeae0;
+      border: 1px solid #dcd3c4;
+      color: #4a4138;
+      font-size: 0.71rem;
+      font-weight: 800;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .office-o1-subj-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eaf2f7;
+      border: 1px solid #c3d7e4;
+      color: #2c5570;
+      font-size: 0.71rem;
+      font-weight: 700;
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
@@ -4029,9 +4068,12 @@
     if (!matchesOfficeQuickFilter(s)) return false;
     if (!q) return true;
     const kw = q.toLowerCase();
+    const ts = resolveSeatTitleSubject(s);
     return Boolean(
       (s.name && s.name.toLowerCase().includes(kw)) ||
       (s.id && s.id.toLowerCase().includes(kw)) ||
+      (ts.title && ts.title.toLowerCase().includes(kw)) ||
+      (ts.subject && ts.subject.toLowerCase().includes(kw)) ||
       (s.dept && s.dept.toLowerCase().includes(kw)) ||
       (s.ext && String(s.ext).toLowerCase().includes(kw)) ||
       (s.homeroomClass && String(s.homeroomClass).toLowerCase().includes(kw)) ||
@@ -4265,10 +4307,13 @@
     getOrderedKeys(allOfficeData, officeOrder).forEach(off => {
       (allOfficeData[off] || []).forEach(s => {
         if (!s.name || !s.name.trim()) return;
+        const ts = resolveSeatTitleSubject(s);
         list.push({
           office: off,
           id: s.id,
           name: s.name.trim(),
+          title: ts.title,
+          subject: ts.subject,
           dept: s.dept ? s.dept.trim() : '',
           ext: s.ext ? String(s.ext).trim() : '',
           homeroomClass: s.homeroomClass ? String(s.homeroomClass).trim() : '',
@@ -4336,9 +4381,17 @@
         const dotCls = (item.status === '上課中' || item.status === '導師時間')
           ? 'status-red'
           : (item.status !== '在位' && item.status !== '' ? 'status-yellow' : 'status-green');
-        const roleTag = item.homeroomClass
-          ? `<span class="autocomplete-tag">${escapeHtml(item.homeroomClass)}導師</span>`
-          : (item.dept ? `<span class="autocomplete-tag">${escapeHtml(item.dept)}</span>` : '');
+        const acRoleParts = [];
+        if (item.homeroomClass) {
+          acRoleParts.push(`<span class="autocomplete-tag">${escapeHtml(item.homeroomClass)}導師</span>`);
+        }
+        if (item.title && (!item.homeroomClass || item.title !== '導師')) {
+          acRoleParts.push(`<span class="autocomplete-tag">${escapeHtml(item.title)}</span>`);
+        }
+        if (item.subject) {
+          acRoleParts.push(`<span class="autocomplete-tag">${escapeHtml(item.subject)}</span>`);
+        }
+        const roleTag = acRoleParts.join('');
         const extTag = item.ext ? `<span class="autocomplete-tag">📞 ${escapeHtml(item.ext)}</span>` : '';
 
         html += `
@@ -4644,8 +4697,10 @@
         const ept = !s.name || !s.name.trim();
         const dName = ept ? '空位' : s.name.trim();
         const extText = (s.ext && String(s.ext).trim()) ? String(s.ext).trim() : '';
-        const deptText = (s.dept && String(s.dept).trim()) ? String(s.dept).trim() : '';
         const hrClass = (s.homeroomClass && String(s.homeroomClass).trim()) ? String(s.homeroomClass).trim() : '';
+        const roleInfo = resolveSeatTitleSubject(s);
+        const titleText = roleInfo.title;
+        const subjectText = roleInfo.subject;
 
         let fc = 'flip-card-front empty-seat';
         let frontInnerHtml = '';
@@ -4682,14 +4737,21 @@
           const nameBtnHtml = isEditMode
             ? `<div class="office-o1-name">${escapeHtml(dName)}</div>`
             : `<button type="button" class="office-o1-name" onclick="copyName(event, '${escapeJsStr(dName)}')" title="點擊快速複製姓名">${escapeHtml(dName)}</button>`;
-          let roleHtml = '';
+          const roleBadges = [];
           if (hrClass) {
-            roleHtml = isEditMode
+            roleBadges.push(isEditMode
               ? `<div class="office-o1-homeroom-btn">${escapeHtml(hrClass)} 導師</div>`
-              : `<button type="button" class="office-o1-homeroom-btn" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(hrClass)}')" title="跳轉至 ${escapeHtml(hrClass)} 班教室">${escapeHtml(hrClass)} 導師 ↗</button>`;
-          } else if (deptText) {
-            roleHtml = `<div class="office-o1-role">${escapeHtml(deptText)}</div>`;
+              : `<button type="button" class="office-o1-homeroom-btn" onclick="event.stopPropagation(); crossJump('class', '${escapeJsStr(hrClass)}')" title="跳轉至 ${escapeHtml(hrClass)} 班教室">${escapeHtml(hrClass)} 導師 ↗</button>`);
           }
+          if (titleText && (!hrClass || (titleText !== '導師' && titleText !== hrClass))) {
+            roleBadges.push(`<span class="office-o1-title-tag" title="職稱：${escapeHtml(titleText)}">${escapeHtml(titleText)}</span>`);
+          }
+          if (subjectText) {
+            roleBadges.push(`<span class="office-o1-subj-tag" title="科別：${escapeHtml(subjectText)}">${escapeHtml(subjectText)}</span>`);
+          }
+          const roleHtml = roleBadges.length > 0
+            ? `<div class="office-o1-role-tags">${roleBadges.join('')}</div>`
+            : '';
 
           let locHtml = '';
           if ((isInClass || isHomeroomTime) && s.classLocation) {
@@ -5196,12 +5258,17 @@
     const oKeys = getOrderedKeys(allOfficeData, officeOrder);
     oKeys.forEach(off => {
       cleanOffice[off] = (allOfficeData[off] || []).map(s => {
+        const ts = resolveSeatTitleSubject(s);
+        const hr = String(s.homeroomClass || '').trim();
+        const combinedDept = [ts.title, ts.subject].filter(Boolean).join(' / ') || hr;
         const item = {
           id: String(s.id || '').trim(),
           name: String(s.name || '').trim(),
-          dept: String(s.dept || '').trim(),
+          title: ts.title,
+          subject: ts.subject,
+          dept: combinedDept,
           ext: String(s.ext || '').trim(),
-          homeroomClass: String(s.homeroomClass || '').trim()
+          homeroomClass: hr
         };
         const extras = toArray(s.extraInfo).filter(e => e && String(e.label || '').trim() && String(e.value || '').trim())
           .map(e => ({ label: String(e.label).trim(), value: String(e.value).trim() }));
@@ -5269,12 +5336,31 @@
   function splitTitleAndSubject(dept, homeroomClass) {
     const hr = String(homeroomClass || '').trim();
     const d = String(dept || '').trim();
-    if (hr) return { title: '導師', subject: '' };
+    if (hr) {
+      if (d && d !== hr && d !== '導師') {
+        if (/(主任|組長|幹事|秘書|護理師|佐理員|守衛|協行|輔導老師|導師)/.test(d)) {
+          return { title: d, subject: '' };
+        }
+        return { title: '導師', subject: d };
+      }
+      return { title: '導師', subject: '' };
+    }
     if (!d) return { title: '', subject: '' };
     if (/(主任|組長|幹事|秘書|護理師|佐理員|守衛|協行|輔導老師|導師)/.test(d)) {
       return { title: d, subject: '' };
     }
     return { title: '', subject: d };
+  }
+
+  function resolveSeatTitleSubject(s) {
+    if (!s || typeof s !== 'object') return { title: '', subject: '' };
+    if (s.title !== undefined || s.subject !== undefined) {
+      return {
+        title: String(s.title || '').trim(),
+        subject: String(s.subject || '').trim()
+      };
+    }
+    return splitTitleAndSubject(s.dept, s.homeroomClass);
   }
 
   function buildPrivateExportPayload(nowIso) {
@@ -5292,16 +5378,19 @@
     const tRows = [];
     oKeys.forEach(off => {
       (allOfficeData[off] || []).forEach(s => {
-        const sp = splitTitleAndSubject(s.dept, s.homeroomClass);
+        const hr = String(s.homeroomClass || '').trim();
+        const ts = resolveSeatTitleSubject(s);
+        const exportTitle = ts.title || (hr ? '導師' : '');
+        const exportSubj = ts.subject;
         const exMap = {};
         toArray(s.extraInfo).forEach(e => { if (e && e.label) exMap[String(e.label).trim()] = String(e.value || '').trim(); });
         tRows.push([
           off,
           String(s.id || ''),
           String(s.name || ''),
-          String(s.homeroomClass || ''),
-          sp.title,
-          sp.subject,
+          hr,
+          exportTitle,
+          exportSubj,
           String(s.ext || ''),
           ...tExtraLabels.map(lbl => exMap[lbl] || '')
         ]);
@@ -5523,8 +5612,9 @@
     if (type === 'office') {
       const seats = allOfficeData[groupName] || [];
       const item = isNew
-        ? { id: String(cardId), name: '', dept: '', ext: '', homeroomClass: '', extraInfo: [], fullSchedule: {} }
-        : (seats.find(s => String(s.id) === String(cardId)) || { id: String(cardId), name: '', dept: '', ext: '', homeroomClass: '', extraInfo: [], fullSchedule: {} });
+        ? { id: String(cardId), name: '', title: '', subject: '', dept: '', ext: '', homeroomClass: '', extraInfo: [], fullSchedule: {} }
+        : (seats.find(s => String(s.id) === String(cardId)) || { id: String(cardId), name: '', title: '', subject: '', dept: '', ext: '', homeroomClass: '', extraInfo: [], fullSchedule: {} });
+      const ts = isNew ? { title: '', subject: '' } : resolveSeatTitleSubject(item);
 
       document.getElementById('cardEditorTitle').innerText = isNew
         ? `➕ 新增辦公室座位（${groupName}）`
@@ -5552,11 +5642,15 @@
           <input type="text" id="edOffExt" class="adm-input mono" value="${escapeHtml(item.ext || '')}" placeholder="例：5280">
         </div>
         <div class="adm-field">
-          <label class="adm-label" for="edOffDept">職稱 / 科別</label>
-          <input type="text" id="edOffDept" class="adm-input" value="${escapeHtml(item.dept || '')}" placeholder="例：資訊組長、體育、數學">
+          <label class="adm-label" for="edOffTitle">職稱 <small>可與科別同時顯示於卡片</small></label>
+          <input type="text" id="edOffTitle" class="adm-input" value="${escapeHtml(ts.title)}" placeholder="例：資訊組長、教務主任、導師">
         </div>
         <div class="adm-field">
-          <label class="adm-label" for="edOffHomeroom">導師對應班級 <small>自動雙向連動班級卡片</small></label>
+          <label class="adm-label" for="edOffSubject">科別 <small>可與職稱同時顯示於卡片</small></label>
+          <input type="text" id="edOffSubject" class="adm-input" value="${escapeHtml(ts.subject)}" placeholder="例：資訊、體育、數學、國文">
+        </div>
+        <div class="adm-field full-span">
+          <label class="adm-label" for="edOffHomeroom">導師對應班級 <small>選填，填寫後自動雙向連動班級卡片</small></label>
           <input type="text" id="edOffHomeroom" class="adm-input mono" value="${escapeHtml(item.homeroomClass || '')}" placeholder="例：923（非導師留空）">
         </div>`;
 
@@ -5617,6 +5711,8 @@
       renderScheduleEditorGrid(item.fullSchedule, 'class');
     }
 
+    const edBody = document.querySelector('#cardEditorModal .admin-modal-body');
+    if (edBody) edBody.scrollTop = 0;
     document.getElementById('cardEditorModal').classList.add('open');
   }
 
@@ -5756,7 +5852,8 @@
       const newId = document.getElementById('edOffId').value.trim();
       const newName = document.getElementById('edOffName').value.trim();
       const newExt = document.getElementById('edOffExt').value.trim();
-      const newDept = document.getElementById('edOffDept').value.trim();
+      const newTitle = document.getElementById('edOffTitle').value.trim();
+      const newSubject = document.getElementById('edOffSubject').value.trim();
       const newHr = document.getElementById('edOffHomeroom').value.trim();
 
       if (!isValidFirebaseKey(newId) || !/^\d+-\d+$/.test(newId)) {
@@ -5780,10 +5877,13 @@
         }
       }
 
+      const combinedDept = [newTitle, newSubject].filter(Boolean).join(' / ') || newHr;
       const updatedSeat = {
         id: newId,
         name: newName,
-        dept: newDept || (newHr ? newHr : ''),
+        title: newTitle,
+        subject: newSubject,
+        dept: combinedDept,
         ext: newExt,
         homeroomClass: newHr,
         extraInfo,
@@ -5881,8 +5981,11 @@
       if (newTeacher && newName) {
         const newSeat = findSeatByTeacherName(newTeacher);
         if (newSeat) {
+          const curTs = resolveSeatTitleSubject(newSeat.seat);
           newSeat.seat.homeroomClass = newName;
-          if (!newSeat.seat.dept || newSeat.seat.dept === oldClsName) newSeat.seat.dept = newName;
+          newSeat.seat.title = curTs.title || '導師';
+          newSeat.seat.subject = curTs.subject;
+          newSeat.seat.dept = [newSeat.seat.title, newSeat.seat.subject].filter(Boolean).join(' / ') || newName;
         }
       }
 
@@ -5980,7 +6083,7 @@
       const a = (allOfficeData[srcGroup] || []).find(s => String(s.id) === srcId);
       const b = (allOfficeData[dstGroup] || []).find(s => String(s.id) === dstId);
       if (!a || !b) return;
-      ['name', 'dept', 'homeroomClass', 'ext', 'extraInfo', 'fullSchedule'].forEach(k => {
+      ['name', 'title', 'subject', 'dept', 'homeroomClass', 'ext', 'extraInfo', 'fullSchedule'].forEach(k => {
         const tmp = a[k]; a[k] = b[k]; b[k] = tmp;
       });
       closeAdminModal('cardEditorModal');
@@ -6210,7 +6313,7 @@
         const title = iTitle >= 0 ? String(r[iTitle] || '').trim() : '';
         const subj = iSubj >= 0 ? String(r[iSubj] || '').trim() : '';
         const ext = iExt >= 0 ? String(r[iExt] || '').trim() : '';
-        const dept = hr ? hr : (title || subj);
+        const dept = [title, subj].filter(Boolean).join(' / ') || hr;
 
         const extraInfo = [];
         headers.forEach((h, colIdx) => {
@@ -6219,7 +6322,7 @@
           if (v) extraInfo.push({ label: h, value: v });
         });
 
-        const item = { id: sid, name, dept, ext, homeroomClass: hr, extraInfo };
+        const item = { id: sid, name, title, subject: subj, dept, ext, homeroomClass: hr, extraInfo };
         if (name && oldSchedByName[name]) item.fullSchedule = oldSchedByName[name];
         newOffice[off].push(item);
         totalSeats++;
@@ -6464,7 +6567,7 @@
       tmDraftTabs.forEach(t => {
         nextOrder.push(t.name);
         if (t.isNew) {
-          nextOffice[t.name] = [{ id: '1-1', name: '', dept: '', ext: '', homeroomClass: '', extraInfo: [] }];
+          nextOffice[t.name] = [{ id: '1-1', name: '', title: '', subject: '', dept: '', ext: '', homeroomClass: '', extraInfo: [] }];
         } else {
           nextOffice[t.name] = allOfficeData[t.origName] || [];
         }
